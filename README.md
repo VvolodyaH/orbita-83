@@ -1,6 +1,6 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Source v6.7**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.8**
 
 Watch the Earth turn on your home screen. Tap the background to switch between 17 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
@@ -12,7 +12,11 @@ Watch the Earth turn on your home screen. Tap the background to switch between 1
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-New in 6.7 • WLAN combines Wi-Fi details with mDNS and SSDP. SYSLOG flags newly detected addresses. Orbita checks GitHub Pages for updates once a day while in use.
+[**Download 6.8**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.8.apk) · [WLAN source module](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.8)
+
+The full Android Studio project is at 6.7. The 6.8 release directory contains the additional WLAN module and integration notes.
+
+New in 6.8 • WLAN now finds devices that answer a ping even when they advertise no services. Local DNS can supply their names. Sleeping devices may be missed.
 
 ## Getting started
 
