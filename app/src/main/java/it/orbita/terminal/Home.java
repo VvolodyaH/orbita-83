@@ -280,9 +280,8 @@ public class Home extends Activity {
   drawer.addView(list,new LinearLayout.LayoutParams(-1,0,1));root.addView(drawer);
   class Rows extends BaseAdapter {
    ArrayList<Entry> rest=new ArrayList<>();
-   ArrayList<Entry> homeApps=new ArrayList<>();
    Entry[] pins=new Entry[16];
-   DrawerSections sections=new DrawerSections(false,0,0,4,0);
+   DrawerSections sections=new DrawerSections(false,0,4);
    int columns=flip?4:Math.max(4,Math.min(9,root.getWidth()/dp(80)));
    void update(){
     String search=q.getText().toString().trim().toLowerCase(Locale.ROOT);
@@ -290,19 +289,19 @@ public class Home extends Activity {
     q.setHint(slot<0?"Search apps":slot<DOCK_SIZE?"Dock "+(slot+1):"Slot "+(slot-DOCK_SIZE+1));
     HashMap<String,Entry> map=new HashMap<>();
     for(Entry a:apps)map.put(a.key,a);
-    HashSet<String> chosen=new HashSet<>();
+    int mode=orderMode();
+    HashSet<String> excluded=new HashSet<>();
     for(int k=0;k<16;k++){
      String key=prefs.getString("fav"+k,"");
-     pins[k]=map.get(key);if(pins[k]!=null)chosen.add(key);
+     pins[k]=map.get(key);if(pins[k]!=null)excluded.add(DrawerSections.key(mode,key));
     }
-    int mode=orderMode();
-    LinkedHashSet<String> home=new LinkedHashSet<>();
-    if(split&&mode==AppOrder.USE)for(int k=0;k<DOCK_SIZE;k++)home.add(prefs.getString("pin"+k,""));
-    DrawerSections.collectHome(home,chosen,map,homeApps);
+    if(split&&mode==AppOrder.USE){
+     for(int k=0;k<DOCK_SIZE;k++)excluded.add(DrawerSections.key(mode,prefs.getString("pin"+k,"")));
+    }
     rest.clear();
-    for(Entry a:apps)if(DrawerSections.include(split,mode,a.key,chosen,home)&&a.name.toLowerCase(Locale.ROOT).contains(search))rest.add(a);
+    for(Entry a:apps)if(DrawerSections.include(split,mode,a.key,excluded)&&a.name.toLowerCase(Locale.ROOT).contains(search))rest.add(a);
     arrange(rest,mode);
-    sections=new DrawerSections(split,mode,rest.size(),columns,homeApps.size());
+    sections=new DrawerSections(split,rest.size(),columns);
     sort.setText(AppOrder.labels[mode]);
     sort.setContentDescription(AppOrder.names[mode]+". Tap to switch to "+AppOrder.names[AppOrder.next(mode)]);
     sort.setTooltipText(AppOrder.names[mode]);
@@ -333,22 +332,19 @@ public class Home extends Activity {
    public boolean isEnabled(int i){return true;}
    public boolean areAllItemsEnabled(){return true;}
    public int getViewTypeCount(){return 2;}
-   public int getItemViewType(int i){return i==sections.apps||i==sections.favorites||i==sections.home?0:1;}
+   public int getItemViewType(int i){return i==sections.apps||i==sections.favorites?0:1;}
    public View getView(int pos,View old,ViewGroup parent){
     if(getItemViewType(pos)==0){
      String s;
-     if(pos==sections.home)s="03  /  HOME   ·   "+homeApps.size();
-     else if(pos==sections.favorites)s=(sections.use?"02":"01")+"  /  FAVORITES   ·   4 × 4";
+     if(pos==sections.favorites)s="01  /  FAVORITES   ·   4 × 4";
      else if(slot>=0)s="CHOOSE APP   /   CANCEL";
-     else s=(sections.use?"01  /  OTHER APPS":sections.favorites>=0?"02  /  OTHER APPS":"RESULTS")+"   ·   "+rest.size();
+     else s=(sections.favorites>=0?"02  /  OTHER APPS":"RESULTS")+"   ·   "+rest.size();
      TextView label=control(s,pos==0?MINT:AMBER);label.setHeight(dp(34));
      if(slot>=0)label.setOnClickListener(v->{if(slot<DOCK_SIZE)close();else{slot=-1;q.setText("");update();list.setSelection(0);}});
      return label;
     }
     boolean fav=sections.favoriteRow(pos);
-    boolean home=sections.homeRow(pos);
-    List<Entry> items=home?homeApps:rest;
-    int header=fav?sections.favorites:home?sections.home:sections.apps;
+    int header=fav?sections.favorites:sections.apps;
     int n=fav?4:columns,base=(pos-header-1)*n;
     LinearLayout row=old instanceof LinearLayout?(LinearLayout)old:new LinearLayout(Home.this);
     if(row.getChildCount()!=n){
@@ -358,8 +354,8 @@ public class Home extends Activity {
     row.setPadding(0,dp(3),0,dp(3));
     for(int j=0;j<n;j++){
      int k=base+j;Tile tile=(Tile)row.getChildAt(j);
-     if(!fav&&k>=items.size()){tile.bound=null;tile.icon=null;tile.setVisibility(View.INVISIBLE);continue;}
-     Entry a=fav?pins[k]:items.get(k);
+     if(!fav&&k>=rest.size()){tile.bound=null;tile.icon=null;tile.setVisibility(View.INVISIBLE);continue;}
+     Entry a=fav?pins[k]:rest.get(k);
      tile.setVisibility(View.VISIBLE);tile.bind(a,"+ "+(k+1));
      tile.setOnClickListener(v->{if(a==null)choose(k);else select(a);});
      tile.setOnLongClickListener(v->{if(a==null)choose(k);else if(fav)edit(k,a);else actions(a);return true;});
@@ -368,7 +364,7 @@ public class Home extends Activity {
    }
   }
   Rows rows=new Rows();list.setAdapter(rows);refresh=rows::update;rows.update();
-  sort.setOnClickListener(v->{prefs.edit().putInt("order58",AppOrder.next(orderMode())).apply();rows.update();list.setSelection(rows.sections.apps);});
+  sort.setOnClickListener(v->{prefs.edit().putInt("order58",AppOrder.next(orderMode())).apply();rows.update();list.setSelection(orderMode()==AppOrder.USE?0:rows.sections.apps);});
   list.setFocusableInTouchMode(true);list.requestFocus();
   q.addTextChangedListener(new android.text.TextWatcher(){
    public void beforeTextChanged(CharSequence s,int a,int b,int c){}

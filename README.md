@@ -1,6 +1,6 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.9.1**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.9.2**
 
 Watch the Earth turn on your home screen. Tap the background to switch between 17 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
@@ -12,11 +12,11 @@ Watch the Earth turn on your home screen. Tap the background to switch between 1
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.9.1**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.9.1.apk) · [6.9.1 drawer source](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.9.1)
+[**Download 6.9.2**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.9.2.apk) · [6.9.2 drawer source](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.9.2)
 
-The Android Studio project uses the 6.7 base with the updated drawer. See [6.8 WLAN](releases/6.8) and [6.9.1 build notes](releases/6.9.1) for source coverage.
+The Android Studio project uses the 6.7 base with the updated drawer. See [6.8 WLAN](releases/6.8) and [6.9.2 build notes](releases/6.9.2) for source coverage.
 
-New in 6.9.1 • In USE, the most opened apps come first, followed by Favorites and then Home in dock order. Apps pinned in both appear only in Favorites. Unpin an app from both to return it to the ranking.
+New in 6.9.2 • Favorites stays at the top. In USE, Other Apps lists the remaining apps by launch count, highest first. Apps pinned to Home or Favorites return to Other Apps only after you remove them from both.
 
 ## Getting started
 
