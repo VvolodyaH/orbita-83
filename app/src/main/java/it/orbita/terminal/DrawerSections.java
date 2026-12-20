@@ -21,7 +21,11 @@ final class DrawerSections {
   return mode==AppOrder.USE&&slash>0?component.substring(0,slash):component;
  }
 
- static boolean include(boolean split,int mode,String component,Set<String> excluded){
-  return !split||!excluded.contains(key(mode,component));
+ static final int HIDDEN=0, NORMAL=1, LAST=2;
+ static int placement(boolean split,int mode,String component,Set<String> favorites,Set<String> home){
+  if(!split)return NORMAL;
+  String id=key(mode,component);
+  if(favorites.contains(id))return HIDDEN;
+  return mode==AppOrder.USE&&home.contains(id)?LAST:NORMAL;
  }
 }

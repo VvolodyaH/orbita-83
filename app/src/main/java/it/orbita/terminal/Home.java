@@ -290,17 +290,29 @@ public class Home extends Activity {
     HashMap<String,Entry> map=new HashMap<>();
     for(Entry a:apps)map.put(a.key,a);
     int mode=orderMode();
-    HashSet<String> excluded=new HashSet<>();
+    HashSet<String> favoriteKeys=new HashSet<>();
     for(int k=0;k<16;k++){
      String key=prefs.getString("fav"+k,"");
-     pins[k]=map.get(key);if(pins[k]!=null)excluded.add(DrawerSections.key(mode,key));
+     pins[k]=map.get(key);if(pins[k]!=null)favoriteKeys.add(DrawerSections.key(mode,key));
     }
+    // Read the current dock on every refresh, including after a swap or removal.
+    HashSet<String> home=new HashSet<>();
     if(split&&mode==AppOrder.USE){
-     for(int k=0;k<DOCK_SIZE;k++)excluded.add(DrawerSections.key(mode,prefs.getString("pin"+k,"")));
+     for(int k=0;k<DOCK_SIZE;k++)home.add(DrawerSections.key(mode,prefs.getString("pin"+k,"")));
     }
     rest.clear();
-    for(Entry a:apps)if(DrawerSections.include(split,mode,a.key,excluded)&&a.name.toLowerCase(Locale.ROOT).contains(search))rest.add(a);
+    ArrayList<Entry> last=new ArrayList<>(DOCK_SIZE);
+    for(Entry a:apps){
+     if(!search.isEmpty()&&!a.name.toLowerCase(Locale.ROOT).contains(search))continue;
+     int place=DrawerSections.placement(split,mode,a.key,favoriteKeys,home);
+     if(place==DrawerSections.NORMAL)rest.add(a);
+     else if(place==DrawerSections.LAST)last.add(a);
+    }
     arrange(rest,mode);
+    if(!last.isEmpty()){
+     arrange(last,mode);
+     rest.addAll(last);
+    }
     sections=new DrawerSections(split,rest.size(),columns);
     sort.setText(AppOrder.labels[mode]);
     sort.setContentDescription(AppOrder.names[mode]+". Tap to switch to "+AppOrder.names[AppOrder.next(mode)]);
