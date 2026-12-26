@@ -109,25 +109,31 @@ public class Home extends Activity {
   }catch(RuntimeException e){Toast.makeText(this,"Cannot open this app on this display",0).show();reload();}
  }
  void actions(Entry a){
+  new AlertDialog.Builder(this).setTitle(a.name).setItems(actionLabels(a,false),actionListener(a)).show();
+ }
+ String[] actionLabels(Entry a,boolean favorite){
+  boolean system=(a.app.getApplicationInfo().flags&ApplicationInfo.FLAG_SYSTEM)!=0;
+  return DrawerMenu.labels(favorite,system);
+ }
+ DialogInterface.OnClickListener actionListener(Entry a){
   String pkg=a.app.getComponentName().getPackageName();
   android.net.Uri uri=android.net.Uri.fromParts("package",pkg,null);
-  boolean system=(a.app.getApplicationInfo().flags&ApplicationInfo.FLAG_SYSTEM)!=0;
-  String[] labels=system?new String[]{"Open","App info","Notifications","Share Play Store link"}:
-   new String[]{"Open","App info","Notifications","Share Play Store link","Uninstall…"};
-  new AlertDialog.Builder(this).setTitle(a.name).setItems(labels,(d,which)->{
+  return (d,which)->{
    Intent action;
    switch(which){
     case 0:start(a);return;
     case 1:action=new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,uri);break;
     case 2:action=new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,pkg);break;
     case 3:action=Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"https://play.google.com/store/apps/details?id="+pkg),"Share link");break;
-    default:action=new Intent(Intent.ACTION_UNINSTALL_PACKAGE,uri);
+    case 4:action=new Intent(Intent.ACTION_UNINSTALL_PACKAGE,uri);break;
+    default:return;
    }
    try{startActivity(action);}catch(RuntimeException e){
     try{startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,uri));}
     catch(RuntimeException ignored){Toast.makeText(this,"Action unavailable",0).show();}
    }
-  }).show();
+  };
+
  }
  int revision;
  void reload(){
@@ -334,8 +340,11 @@ public class Home extends Activity {
     slot=-1;q.setText("");q.clearFocus();getSystemService(android.view.inputmethod.InputMethodManager.class).hideSoftInputFromWindow(q.getWindowToken(),0);update();list.setSelection(0);
    }
    void edit(int k,Entry a){
-    new AlertDialog.Builder(Home.this).setTitle(a.name).setItems(new String[]{"Replace or swap","Remove from favorites"},(d,i)->{
-     if(i==0)choose(k);else{prefs.edit().remove("fav"+k).apply();update();}
+    DialogInterface.OnClickListener listener=actionListener(a);
+    new AlertDialog.Builder(Home.this).setTitle(a.name).setItems(actionLabels(a,true),(d,i)->{
+     if(i==0)choose(k);
+     else if(i==1){prefs.edit().remove("fav"+k).apply();update();}
+     else listener.onClick(d,i-DrawerMenu.FAVORITE_COUNT);
     }).show();
    }
    public int getCount(){return sections.count;}
