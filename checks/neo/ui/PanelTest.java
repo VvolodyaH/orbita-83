@@ -11,6 +11,44 @@ import static org.junit.Assert.*;
 @Config(sdk=35,application=android.app.Application.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PanelTest {
+ @Test public void settingsAndUpdate() throws Exception {
+  Main m=Robolectric.buildActivity(Main.class).create().get();
+  android.widget.Switch neo=null;
+  for(int i=0;i<m.menu.getChildCount();i++){
+   android.view.View v=m.menu.getChildAt(i);
+   if(v instanceof android.widget.Switch && ((android.widget.Switch)v).getText().toString().startsWith("NEO /"))neo=(android.widget.Switch)v;
+  }
+  assertNotNull(neo);assertFalse(neo.isChecked());
+  neo.performClick();assertTrue(m.panel.p.getBoolean("neo",false));
+  m.panel.p.edit().putInt("channel",17).putInt("theme",2).commit();
+  neo.performClick();
+  assertFalse(m.panel.p.getBoolean("neo",true));
+  assertEquals(0,m.panel.p.getInt("channel",-1));
+  assertEquals(2,m.panel.p.getInt("theme",-1));
+  java.lang.reflect.Field installed=Updates.class.getDeclaredField("installed");
+  installed.setAccessible(true);
+  int previous=installed.getInt(null);
+  try{
+   installed.setInt(null,33);
+   m.panel.p.edit().putInt(Updates.CODE,34).putString(Updates.VERSION,"6.10").commit();
+   m.versionLabel();assertEquals("6.10",Updates.available(m));
+   assertTrue(m.versionButton.getText().toString().contains("6.10"));
+   installed.setInt(null,34);assertEquals("",Updates.available(m));
+  }finally{installed.setInt(null,previous);}
+ }
+ @Test public void launcherDrawer(){
+  Home home=Robolectric.buildActivity(Home.class).create().get();
+  home.open();
+  assertNotNull(home.drawer);
+  android.widget.ListView list=(android.widget.ListView)home.drawer.getChildAt(1);
+  android.widget.ListAdapter rows=list.getAdapter();
+  assertTrue(((android.widget.TextView)rows.getView(0,null,list)).getText().toString().contains("FAVORITES"));
+  assertTrue(((android.widget.TextView)rows.getView(5,null,list)).getText().toString().contains("OTHER APPS"));
+  int before=home.orderMode();
+  ((android.view.ViewGroup)home.drawer.getChildAt(0)).getChildAt(2).performClick();
+  assertEquals(AppOrder.next(before),home.orderMode());
+  home.close();assertNull(home.drawer);
+ }
  @Test public void entryPoints(){
   Home home=Robolectric.buildActivity(Home.class).create().get();
   Panel p=home.wall.panel;

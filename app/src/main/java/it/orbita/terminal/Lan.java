@@ -55,7 +55,7 @@ final class Lan {
    if(active==null&&now>=next){
     next=now+300000;
     active=new Cycle(app.getSystemService(NsdManager.class),net);
-    active.begin(cm.getLinkProperties(net));
+    active.begin(cm.getLinkProperties(net),app.getSystemService(WifiManager.class));
    }
   }catch(RuntimeException e){reset();state=Lang.text("WIFI / N.D.");}
  }
@@ -69,14 +69,38 @@ final class Lan {
   final LocalDiscovery upnp=new LocalDiscovery();
   boolean busy;int started;
   Cycle(NsdManager n,Network network){nsd=n;net=network;}
-  void begin(LinkProperties link){
+  WifiManager.MulticastLock multicast;
+  Nearby nearby;
+  void begin(LinkProperties link,WifiManager manager){
+   try{
+    multicast=manager.createMulticastLock("Orbita:WLAN");
+    multicast.setReferenceCounted(false);
+    multicast.acquire();
+   }catch(RuntimeException ignored){multicast=null;}
+   nearby=new Nearby(net,link,(ip,label,rank)->main.post(()->{
+    if(active==this)devices.add(ip,label,rank);
+   }));
+   nearby.start();
+   upnp.browse(net,link,(ip,name)->main.post(()->{
+    if(active==this)devices.add(ip,name,name.equals("Bonjour")?1:3);
+   }));
    LocalDiscovery.endpoints(link,devices);
+   Presence.start(this,link);
    upnp.start(net,link,(ip,packet)->main.post(()->{if(active==this)devices.ssdp(ip,packet);}));
    state="LISTEN";
    // Keep room for resolution on Android versions with a per-client NSD limit.
    watch(0,8);
    main.postDelayed(()->{if(active==this)stopWatching();},6800);
    main.postDelayed(()->{if(active==this)watch(8,types.length);},7000);
+   main.postDelayed(()->{
+    if(active!=this)return;
+    nearby.names(found.keySet());
+    nearby.confirm(hosts,found);
+    upnp.browse(net,link,(ip,name)->main.post(()->{
+     if(active==this)devices.add(ip,name,name.equals("Bonjour")?1:3);
+    }));
+   },7100);
+   main.postDelayed(()->{if(active==this)nearby.names(found.keySet());},11900);
    main.postDelayed(()->end(true),14000);
   }
   void stopWatching(){
@@ -97,6 +121,8 @@ final class Lan {
   void end(boolean save){
    if(active!=this)return;
    active=null;upnp.cancel();
+   if(nearby!=null)nearby.close();
+   if(multicast!=null)try{multicast.release();}catch(RuntimeException ignored){}
    stopWatching();
    if(!save){next=0;state="PAUSE";return;}
    arrivals=devices.arrivals(hosts,stamp!=0);hosts.clear();hosts.putAll(found);stamp=SystemClock.elapsedRealtime();

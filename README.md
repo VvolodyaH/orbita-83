@@ -1,8 +1,8 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.9.4**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.10**
 
-Watch the Earth turn on your home screen. Tap the background to switch between 17 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
+Watch the Earth turn on your home screen. Tap the background to switch between up to 18 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
 [**Latest signed APK**](https://vvolodyah.github.io/orbita-83/) · [Setup & screenshots](https://vvolodyah.github.io/orbita-83/) · [Field guide](https://vvolodyah.github.io/orbita-83/#guide) · [SHA-256](https://vvolodyah.github.io/orbita-83/SHA256SUMS.txt)
 
@@ -12,11 +12,9 @@ Watch the Earth turn on your home screen. Tap the background to switch between 1
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.9.4**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.9.4.apk) · [6.9.4 drawer source](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.9.4)
+[**Download 6.10**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.10.apk) · [6.10 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.10)
 
-The Android Studio project uses the 6.7 base with the updated drawer. See [6.8 WLAN](releases/6.8) and [6.9.4 build notes](releases/6.9.4) for source coverage.
-
-New in 6.9.4 • Long-press a favorite to replace, swap or remove it, or use the same actions as in Other Apps. Open the app, view app info, manage notifications, share its Play Store link or uninstall a non-system app.
+New in 6.10 • Enable **NEO / PLANETARY DEFENSE** in settings for automatic Earth flybys, impact-risk rankings and recorded atmospheric events. The complete WLAN sources are restored. The 6.9.4 drawer and favorite actions remain available.
 
 ## Getting started
 
@@ -34,9 +32,9 @@ Open the repository root in Android Studio with Android SDK 35. Run `./gradlew a
 
 [Technical notes / Note tecniche](NOTES.md) · [SGP4 license](SGP4-LICENSE.txt) · [Data sources and credits](https://vvolodyah.github.io/orbita-83/)
 
-## Development branch · NEO — Planetary Defense
+## NEO — Planetary Defense
 
-**Unreleased.** This channel is absent from the signed 6.9.4 download. In a development build, enable **NEO / PLANETARY DEFENSE** in settings. The launcher and live wallpaper share the switch, disk cache and request queue. The channel cycles through three 12-second views in a normal 36-second visit. A fresh Scout candidate takes priority. There are no additional controls or Android alerts.
+Enable **NEO / PLANETARY DEFENSE** in settings. The launcher and live wallpaper share the switch, disk cache and request queue. The channel cycles through three 12-second views in a normal 36-second visit. A fresh Scout candidate takes priority. There are no additional controls or Android alerts.
 
 * **Close approach** shows nominal Earth encounters from [CAD](https://ssd-api.jpl.nasa.gov/doc/cad.html). The orange circle marks closest approach. The enlarged Earth is labelled NOT TO SCALE. The solid and dashed lines precede and follow the displayed UTC epoch. LIVE requires bracketing samples. Accelerated prediction and replay display their own epochs and rates.
 * **Impact risk** alternates cumulative probability and cumulative Palermo rankings from [Sentry](https://ssd-api.jpl.nasa.gov/doc/sentry.html). The probability covers the listed interval, not a particular flyby. Torino is the maximum reported rating.

@@ -27,18 +27,41 @@ final class LocalDiscovery {
      Devices.sameSubnet(a.getAddress().getAddress(),ip.getAddress(),a.getPrefixLength()))return true;
   return false;
  }
+ // Request public service types once. A non-5353 source port requests a unicast reply.
+ void browse(Network wifi,LinkProperties link,Result result){
+  if(link==null)return;
+  new Thread(()->{
+   try(MulticastSocket socket=new MulticastSocket(0)){
+    wifi.bindSocket(socket);
+    socket.setTimeToLive(255);socket.setSoTimeout(350);
+    byte[] query=Bonjour.question();
+    if(cancelled)return;
+    socket.send(new DatagramPacket(query,query.length,InetAddress.getByName("224.0.0.251"),5353));
+    long until=SystemClock.elapsedRealtime()+4000;
+    byte[] buf=new byte[4096];
+    for(int n=0;n<128&&!cancelled&&SystemClock.elapsedRealtime()<until;n++){
+     DatagramPacket packet=new DatagramPacket(buf,buf.length);
+     try{socket.receive(packet);}catch(SocketTimeoutException timeout){continue;}
+     InetAddress sender=packet.getAddress();
+     if(packet.getPort()!=5353||!onLink(link,sender))continue;
+     String name=Bonjour.advertised(java.util.Arrays.copyOf(buf,packet.getLength()),sender.getAddress());
+     if(name!=null)result.receive(sender.getHostAddress(),name);
+    }
+   }catch(Exception ignored){/* Android NSD continues independently. */}
+  },"Orbita-Bonjour").start();
+ }
  void start(Network wifi,LinkProperties link,Result result){
   if(link==null)return;
   new Thread(()->{
    try(MulticastSocket socket=new MulticastSocket(0)){
     wifi.bindSocket(socket);
     socket.setTimeToLive(1);socket.setSoTimeout(350);
-    byte[] query=("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: upnp:rootdevice\r\n\r\n").getBytes(StandardCharsets.US_ASCII);
+    byte[] query=("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n").getBytes(StandardCharsets.US_ASCII);
     if(cancelled)return;
     socket.send(new DatagramPacket(query,query.length,InetAddress.getByName("239.255.255.250"),1900));
     long until=SystemClock.elapsedRealtime()+3500;
     byte[] buf=new byte[4096];
-    for(int n=0;n<128&&!cancelled&&SystemClock.elapsedRealtime()<until;n++){
+    for(int n=0;n<256&&!cancelled&&SystemClock.elapsedRealtime()<until;n++){
      DatagramPacket packet=new DatagramPacket(buf,buf.length);
      try{socket.receive(packet);}catch(SocketTimeoutException timeout){continue;}
      if(onLink(link,packet.getAddress()))result.receive(packet.getAddress().getHostAddress(),
