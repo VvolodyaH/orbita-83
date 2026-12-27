@@ -33,3 +33,22 @@ From 6.7 onward, Orbita checks the published version on GitHub Pages once a day 
 Open the repository root in Android Studio with Android SDK 35. Run `./gradlew assembleDebug` on macOS or Linux, or `.\gradlew.bat assembleDebug` on Windows.
 
 [Technical notes / Note tecniche](NOTES.md) · [SGP4 license](SGP4-LICENSE.txt) · [Data sources and credits](https://vvolodyah.github.io/orbita-83/)
+
+## Development branch · NEO — Planetary Defense
+
+**Unreleased.** This channel is absent from the signed 6.9.4 download. In a development build, enable **NEO / PLANETARY DEFENSE** in settings. The launcher and live wallpaper share the switch, disk cache and request queue. The channel cycles through three 12-second views in a normal 36-second visit. A fresh Scout candidate takes priority. There are no additional controls or Android alerts.
+
+* **Close approach** shows nominal Earth encounters from [CAD](https://ssd-api.jpl.nasa.gov/doc/cad.html). The orange circle marks closest approach. The enlarged Earth is labelled NOT TO SCALE. The solid and dashed lines precede and follow the displayed UTC epoch. LIVE requires bracketing samples. Accelerated prediction and replay display their own epochs and rates.
+* **Impact risk** alternates cumulative probability and cumulative Palermo rankings from [Sentry](https://ssd-api.jpl.nasa.gov/doc/sentry.html). The probability covers the listed interval, not a particular flyby. Torino is the maximum reported rating.
+* **Inbound** is preliminary. [Scout](https://ssd-api.jpl.nasa.gov/doc/scout.html) summary scores are never interpreted as an impact probability. At most one close candidate (within 0.5 LD, four observations or more, analysis less than an hour old) is checked per refresh. The local display filter requires at least 100 samples and at least three flagged virtual impactors and 1% of the sample, with future close approaches within 24 hours clustered within one hour. The approximate countdown refers to median virtual close approach, not ground contact. These are conservative display heuristics, not an alert service. No inferred strike location, corridor or statistical probability is displayed. [ESA Meerkat](https://neo.ssa.esa.int/en/imminent-impactors) was reviewed but no stable machine contract for that table was verified.
+* **Impact history** shows [Fireball](https://ssd-api.jpl.nasa.gov/doc/fireball.html) reports. The target marks peak brightness, not meteorite recovery. Reports can be delayed or omit coordinates.
+
+### Data and validation
+
+The worker follows the [SSD fair use policy](https://ssd-api.jpl.nasa.gov/). With the panel active, minimum normal intervals are 1 hour for Scout, 6 hours for Fireball, 12 hours for CAD and Sentry. Two [Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html) requests at most per selection cover ±12 hours at ten-minute spacing. A changed designation, orbit ID or epoch invalidates reuse. Failed requests back off for 5, 10, 20, 40 and then 60 minutes. Expired data are labelled. No expired inbound or extrapolated vector is shown.
+
+Positions and velocities are geometric ICRF km and km/s relative to Earth center (500@399). Cubic Hermite interpolation uses JD TDB converted to contemporary UTC assuming TAI−UTC = 37 seconds. Review this constant after any new leap second. Globe orientation approximates UT1 with UTC and omits precession, nutation and polar motion. This display cannot locate an impact. Supported signatures are CAD 1.5, Fireball 1.2, Sentry 2.0, Scout 1.3 and Horizons 1.2/1.3 with explicit output checks.
+
+Build with JDK 17 and Android 35 using `bash gradlew assembleRelease`. Run checks/NeoTest.java with assertions enabled against the compiled app classes, android.jar and org.json on the JVM classpath. Without arguments it tests time conversion, rotation and storage. The optional snapshot integration test uses December 27, 2026 JPL responses named cad, sentry, fireball, scout, sample (A11LnXU orbits), and horizons (2026 YP, solution 4). Snapshots are not packaged with the app.
+
+The reduced test responses are under `checks/neo/data`. Use that directory as the snapshot argument. For the Android entry-point and native graphics tests, run `bash gradlew -I checks/neo/ui.gradle -Pandroid.useAndroidX=true testReleaseUnitTest`. This isolated test setup adds Robolectric only for that invocation. Rendered panels go to `app/build/neo-screens`.

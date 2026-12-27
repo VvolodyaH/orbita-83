@@ -12,7 +12,7 @@ class Panel implements SensorEventListener {
  final SharedPreferences p;
  final PowerManager power;
  final SensorManager sm;
- final java.util.List<Wire.Item>[] pages=new java.util.List[17];
+ final java.util.List<Wire.Item>[] pages=new java.util.List[18];
  {for(int i=0;i<pages.length;i++)pages[i]=Collections.emptyList();}
  long wireTime,noticeUntil;
  int priority;
@@ -21,10 +21,12 @@ class Panel implements SensorEventListener {
  float scrollA,scrollB;
  long scrollTime;
  boolean band=true;
+ final NeoPanel neo=new NeoPanel();
  int nextPage(){
   if(page==0&&(ctx instanceof Home||ctx instanceof Main))return 14;
   if(page==14&&p.getBoolean("hf60",true))return 15;
   if((page==14||page==15)&&p.getBoolean("cell60",true)&&CellRF.available(ctx))return 16;
+  if((page==0||page>=14&&page<17)&&p.getBoolean("neo",false))return 17;
   if(page>=14)return 1;
   for(int n=1;n<=14;n++){
    int t=(page+n)%14;
@@ -97,10 +99,11 @@ class Panel implements SensorEventListener {
  String eqTime="",region="",rainTime="",solarTime="",pass="",voltage="--",amps="--",heat="--",event="";
  long start=-1,eventUntil;
  float elapsed;
- final String[] titles={Lang.text("NAV / TERRA"),"SEISMIC / USGS","ISS / 25544","HELIO / NOAA","RAINVIEWER / WX","SYSTEM / BUS","WORLD NEWS","MARKET / TAPE","WORLD / GDACS","COSMIC / GCN","NET / STATUS","TREND / DATA","LOCAL / NEWS","COUNTDOWN","WLAN / LINK","HF / PROPAGATION","CELL / RF"};
- int[] offset=new int[17];
+ final String[] titles={Lang.text("NAV / TERRA"),"SEISMIC / USGS","ISS / 25544","HELIO / NOAA","RAINVIEWER / WX","SYSTEM / BUS","WORLD NEWS","MARKET / TAPE","WORLD / GDACS","COSMIC / GCN","NET / STATUS","TREND / DATA","LOCAL / NEWS","COUNTDOWN","WLAN / LINK","HF / PROPAGATION","CELL / RF","NEO / PLANETARY DEFENSE"};
+ int[] offset=new int[18];
  void change(int n){
   if(elapsed>=35.9f&&page>=6&&pages[page].size()>1)offset[page]=(offset[page]+(page==7?6:4))%pages[page].size();
+  neo.reset();
   page=n%titles.length;start=SystemClock.elapsedRealtime();elapsed=0;
  }
  void tap(){ping=SystemClock.elapsedRealtime();change(nextPage());}
@@ -389,6 +392,7 @@ class Panel implements SensorEventListener {
  void data(){
   if((ctx instanceof Home||ctx instanceof Main)&&Fix.clients.contains(ctx))Updates.check(ctx,false);
   if((ctx instanceof Home||ctx instanceof Main)&&Fix.clients.contains(ctx))Lan.instance.tick(ctx,SystemClock.elapsedRealtime());
+  if(p.getBoolean("neo",false)&&power.isInteractive())neo.tick(this);
   titles[0]=Lang.text("NAV / TERRA");
   Date now=new Date();
   clock=new SimpleDateFormat("HH:mm",Locale.US).format(now);
@@ -450,6 +454,7 @@ class Panel implements SensorEventListener {
   c=canvas;long ms=SystemClock.elapsedRealtime();
   if(start<0){start=ms;page=p.getInt("channel",0);}
   if(channel!=p.getInt("channel",0)){channel=p.getInt("channel",0);change(channel);}
+  if(page==17&&!p.getBoolean("neo",false))change(0);
   elapsed=(ms-start)/1000f;
   if(elapsed>=36&&p.getBoolean("rotate",true)){
    int q=nextPage();while(q>=6&&q<14&&(pages[q].isEmpty()||!p.getBoolean("wire"+q,true)))q=(q+1)%14;
@@ -894,7 +899,8 @@ class Panel implements SensorEventListener {
  Propagation.Route lastRoute;
  String txText,rxText,freqText;
  void scope(float w,float h){
-  if(page==15)propagation(w,h);
+  if(page==17)neo.draw(this,w,h);
+  else if(page==15)propagation(w,h);
   else if(page==16)cellPanel(w,h);
   else if(page==14)wlan(w,h);
   else if(page>=6)dashboard(w,h);
@@ -1005,6 +1011,31 @@ class Panel implements SensorEventListener {
    else line(9,yy+4,w-9,yy+4,dim);
   }
  }
+ void geography(float r,float lon,float ct,float st,float sn,float cs){
+  for(int j=0;j<23;j++){
+   path.reset();boolean start=true;
+   for(int i=0;i<=72;i++){
+    float la=j<11?(j-5)*.2617994f:(i-36)*.04363323f;
+    float lo=(j<11?i*.08726646f:j*.52359878f)-lon;
+    float xx=cos(la)*sin(lo),zz=cos(la)*cos(lo),yy=sin(la);
+    if(zz*ct+yy*st<0){start=true;continue;}
+    float v=(zz*st-yy*ct)*r;
+    if(start)path.moveTo(xx*r,v);else path.lineTo(xx*r,v);start=false;
+   }
+   ink(j==5?dim:green&0xffffff|0x35000000,.64f);c.drawPath(path,pen);
+  }
+  path.reset();boolean start=true;int count=0;
+  for(int i=0;i<earth.length;i+=4){
+   float X=earth[i],Y=earth[i+1],Z=earth[i+2],mode=earth[i+3];
+   float depth=Z*cs+X*sn;
+   if(depth*ct+Y*st<0){start=true;continue;}
+   float u=(X*cs-Z*sn)*r,v=(depth*st-Y*ct)*r;
+   if(mode==2){points[count++]=u;points[count++]=v;continue;}
+   if(start||mode==1)path.moveTo(u,v);else path.lineTo(u,v);start=false;
+  }
+  ink(green&0xffffff|0xb0000000,1.23f);c.drawPoints(points,0,count,pen);
+  ink(dim,2.1f);c.drawPath(path,pen);ink(green,.74f);c.drawPath(path,pen);
+ }
  void globe(float w,float h){
   float r=Math.min(w*.32f,(h-43)*.432f);
   rng.setSeed(83);
@@ -1056,29 +1087,7 @@ class Panel implements SensorEventListener {
   if(age<1.6f)ring(0,0,r*age*1.7f,orange);
   for(int i=8;i>=1;i--)dot(0,0,r*(1+i*.012f),0x075affaa);
   dot(0,0,r,0xff03120e);
-  for(int j=0;j<23;j++){
-   path.reset();boolean start=true;
-   for(int i=0;i<=72;i++){
-    float la=j<11?(j-5)*.2617994f:(i-36)*.04363323f;
-    float lo=(j<11?i*.08726646f:j*.52359878f)-lon;
-    float xx=cos(la)*sin(lo),zz=cos(la)*cos(lo),yy=sin(la);
-    if(zz*ct+yy*st<0){start=true;continue;}
-    float v=(zz*st-yy*ct)*r;
-    if(start)path.moveTo(xx*r,v);else path.lineTo(xx*r,v);start=false;
-   }
-   ink(j==5?dim:green&0xffffff|0x35000000,.64f);c.drawPath(path,pen);
-  }
-  path.reset();boolean start=true;int count=0;
-  for(int i=0;i<earth.length;i+=4){
-   float X=earth[i],Y=earth[i+1],Z=earth[i+2],mode=earth[i+3];
-   float depth=Z*cs+X*sn;
-   if(depth*ct+Y*st<0){start=true;continue;}
-   float u=(X*cs-Z*sn)*r,v=(depth*st-Y*ct)*r;
-   if(mode==2){points[count++]=u;points[count++]=v;continue;}
-   if(start||mode==1)path.moveTo(u,v);else path.lineTo(u,v);start=false;
-  }
-  ink(green&0xffffff|0xb0000000,1.23f);c.drawPoints(points,0,count,pen);
-  ink(dim,2.1f);c.drawPath(path,pen);ink(green,.74f);c.drawPath(path,pen);
+  geography(r,lon,ct,st,sn,cs);
   night(r,ct,st,sn,cs);
   ring(0,0,r,green);ring(0,0,r+2,dim);
   if(iss||seismic){
@@ -1134,7 +1143,7 @@ class Panel implements SensorEventListener {
    String line;
    switch(op){
     case 0:line=page>=6?"> load "+titles[page]:new String[]{"> nav --locate","> usgs -m4.5 -24h","> track 25544","> noaa --kp","> radar --local","> mem --stat"}[page];break;
-    case 1:line=page==15?"  WSPR / "+Propagation.status:page==16?"  CELL / "+(radioVisible?CellRF.live.status:"PRIVATE"):page==14?"  WLAN / LINK":page>=6?"  RX "+pages[page].size()+" RECORDS":"  "+new String[]{fix?coords:"NO FIX",eqN>0?"MAX M"+fmt(eq[0][2])+" / "+depth+"KM":"NO DATA",satOK?alt+" KM "+velocity+" KM/H":"NO TLE",kp>=0?"Kp "+fmt(kp):"NO DATA",precip!=null?"RAINVIEWER "+rainTime:"NO RADAR","RAM "+memory+"% DISK "+storage+"%"}[page];break;
+    case 1:line=page==17?"  NEO / "+neo.log:page==15?"  WSPR / "+Propagation.status:page==16?"  CELL / "+(radioVisible?CellRF.live.status:"PRIVATE"):page==14?"  WLAN / LINK":page>=6?"  RX "+pages[page].size()+" RECORDS":"  "+new String[]{fix?coords:"NO FIX",eqN>0?"MAX M"+fmt(eq[0][2])+" / "+depth+"KM":"NO DATA",satOK?alt+" KM "+velocity+" KM/H":"NO TLE",kp>=0?"Kp "+fmt(kp):"NO DATA",precip!=null?"RAINVIEWER "+rainTime:"NO RADAR","RAM "+memory+"% DISK "+storage+"%"}[page];break;
     case 2:line=page==2?"> predict --pass":page==3?"> solar -wind":"> nav -read last";break;
     case 3:line=page==2&&satOK?"  "+pass:page==3&&speed>0?"  "+Math.round(speed)+" KM/S":fix?"  "+coords:"  NO FIX / STANDBY";break;
     case 4:line="> wx --decode";break;

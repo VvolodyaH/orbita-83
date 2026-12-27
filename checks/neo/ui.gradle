@@ -1,0 +1,15 @@
+allprojects {
+ plugins.withId('com.android.application') {
+  android.testOptions.unitTests.includeAndroidResources = true
+  android.sourceSets.test.java.srcDir(rootProject.file('checks/neo/ui'))
+  dependencies {
+   testImplementation 'junit:junit:4.13.2'
+   testImplementation 'org.robolectric:robolectric:4.14.1'
+  }
+  tasks.withType(Test).configureEach {
+   systemProperty "robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2"
+   systemProperty "screens", rootProject.file('app/build/neo-screens').absolutePath
+   systemProperty "lab", rootProject.file('checks/neo/data').absolutePath
+  }
+ }
+}

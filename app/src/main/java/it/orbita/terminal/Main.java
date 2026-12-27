@@ -70,7 +70,12 @@ public class Main extends Activity {
   Button b=new Button(this);b.setText(s);b.setTypeface(Typeface.MONOSPACE,1);b.setTextColor(0xff001511);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(mint));b.setOnClickListener(l);menu.addView(b,-1,dp(54));return b;
  }
  void toggle(String s,String key,boolean def){
-  Switch v=new Switch(this);v.setText(s);v.setTextSize(16);v.setTextColor(Color.WHITE);v.setChecked(panel.p.getBoolean(key,def));v.setOnCheckedChangeListener((b,on)->{panel.p.edit().putBoolean(key,on).apply();Weather.next=0;});menu.addView(v,-1,dp(48));
+  Switch v=new Switch(this);v.setText(s);v.setTextSize(16);v.setTextColor(Color.WHITE);v.setChecked(panel.p.getBoolean(key,def));v.setOnCheckedChangeListener((b,on)->{panel.p.edit().putBoolean(key,on).apply();
+   if(key.equals("neo")&&!on&&panel.p.getInt("channel",0)==17){
+    panel.p.edit().putInt("channel",0).apply();
+    channelButton.setText(Lang.text("Avvio / ")+panel.titles[0]);
+   }
+   Weather.next=0;});menu.addView(v,-1,dp(48));
  }
  Button stepButton;
  void stepLabel(){
@@ -103,7 +108,8 @@ public class Main extends Activity {
   show();
  }
  void choose(){
-  new AlertDialog.Builder(this).setTitle(Lang.text("Canale iniziale")).setItems(panel.titles,(d,index)->{
+  new AlertDialog.Builder(this).setTitle(Lang.text("Canale iniziale")).setItems(panel.p.getBoolean("neo",false)?panel.titles:java.util.Arrays.copyOf(panel.titles,17),(d,index)->{
+   if(index==17&&!panel.p.getBoolean("neo",false))return;
    panel.p.edit().putInt("channel",index).apply();panel.change(index);
    channelButton.setText(Lang.text("Avvio / ")+panel.titles[index]);
   }).show();
@@ -328,6 +334,8 @@ public class Main extends Activity {
   text(Lang.text("Azzeramento a mezzanotte locale. Health Connect legge il totale di oggi quando disponibile. Il sensore conta dalla prima lettura e può perdere passi in pausa. Dati solo sul dispositivo."),14);
   wireSettings();
   toggle(Lang.text("Adatta luminosità CRT"),"light",true);
+  toggle("NEO / PLANETARY DEFENSE · NASA/JPL","neo",false);
+  text(Lang.italian?"Passaggi, rischio e bolidi. Dati pubblici JPL anche nello sfondo animato. Non è un sistema di allerta.":"Approaches, risk and fireballs. Public JPL data also in live wallpaper. Not a warning system.",14);
   toggle("HF / PROPAGATION · WSPR.live","hf60",true);
   text(Lang.text("Ricezioni HF mondiali su 9 bande. Campione di 10 minuti aggiornato ogni 5 minuti durante la rotazione. Il filtro entro 150 km usa la posizione solo sul dispositivo."),14);
   toggle(Lang.text("CELL / RF · Segnale LTE e 5G"),"cell60",true);
