@@ -1,0 +1,20 @@
+name: Publish verified Orbita 83 6.10
+on:
+  push:
+    branches: [release/publish-6.10]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'VvolodyaH/orbita-83'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the published APK
+        run: |
+          curl --fail --location --retry 3 --output Orbita83_6.10.apk https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/fdc670b0382baf1cb08173a6e3b67912dae821cd/orbita-83/Orbita83_6.10.apk
+          echo 'c31093aee1e8517732a6eb99cc27a6992a873882625c7db34d60da6f0a88568b  Orbita83_6.10.apk' | sha256sum -c -
+      - name: Create release from the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v6.10 Orbita83_6.10.apk --repo VvolodyaH/orbita-83 --target c4fc5ec1470d787c45bd56321ddbf528552596ae --title 'Orbita 83 6.10 · NEO — Planetary Defense' --notes 'Enable NEO in settings for automatic near-Earth object monitoring in the launcher and wallpaper. Includes the complete WLAN discovery code and 6.9.4 drawer. In-place update tested from 6.9.4. [Field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Verification and SHA-256](https://github.com/VvolodyaH/orbita-83/tree/c4fc5ec1470d787c45bd56321ddbf528552596ae/releases/6.10)'
