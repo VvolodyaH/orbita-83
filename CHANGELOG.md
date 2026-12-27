@@ -1,5 +1,10 @@
 # Changes
 
+## 6.10.1 (35)
+
+- NEO always uses English, including its settings description and SYSLOG messages. Other channels retain their language preferences.
+- Recorded Fireball reports within 200 km receive a dated NEARBY EVENT label. Surface distance uses the existing device fix locally. No additional permissions, requests or notifications.
+
 ## 6.10 (34) · NEO — Planetary Defense
 
 - Added an opt-in automatic channel after the radio channels in the launcher and after Earth in wallpaper rotation. Existing channel IDs and preferences stay unchanged.

@@ -11,6 +11,54 @@ import static org.junit.Assert.*;
 @Config(sdk=35,application=android.app.Application.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PanelTest {
+ @Test public void localHistory() throws Exception {
+  android.app.Application app=RuntimeEnvironment.getApplication();
+  String fine=android.Manifest.permission.ACCESS_FINE_LOCATION;
+  Shadows.shadowOf(app).grantPermissions(fine);
+  Panel p=new Panel(app);
+  long now=System.currentTimeMillis();
+  Neo.Event e=Neo.parse(Neo.HISTORY,new String(Files.readAllBytes(Paths.get(System.getProperty("lab"),"fireball"))),now).get(0);
+  p.p.edit().putBoolean("neo",true).putBoolean("gps",true).putString("provider","GPS")
+   .putLong("fix",now).putInt("accuracy",10).putFloat("lat",-40.8f).putFloat("lon",-173.1f).commit();
+  assertEquals(111.06,p.neo.distance(p,e,now),.15);
+  assertTrue(Double.isNaN(p.neo.distance(p,e,e.time-1)));
+  Neo.Event other=new Neo.Event();other.lat=e.lat;other.lon=e.lon;other.time=e.time;
+  assertTrue(Double.isNaN(p.neo.distance(p,other,now)));
+  other.type=Neo.HISTORY;other.lon=0;
+  java.util.List<Neo.Event> reports=new ArrayList<>(Collections.nCopies(9,other));
+  reports.add(e);
+  assertSame(e,p.neo.historyEvent(reports,now,p));
+  assertSame(other,p.neo.historyEvent(reports,now,p));
+  NeoStore.Batch b=new NeoStore.Batch();b.history=Arrays.asList(e);NeoPanel.batch=b;
+  p.p.edit().putInt("channel",17).commit();
+  p.page=p.channel=17;p.last=android.os.SystemClock.elapsedRealtime();p.start=p.last;
+  Bitmap bm=Bitmap.createBitmap(720,748,Bitmap.Config.ARGB_8888);
+  Canvas canvas=new Canvas(bm);
+  boolean old=Lang.italian;
+  try{
+   Lang.italian=true;
+   p.draw(canvas,720,748);
+   assertTrue(p.neo.log.startsWith("NEARBY EVENT / RECORDED 2026-10-04"));
+   assertSame(other,p.neo.historyEvent(Arrays.asList(e,other),now,p));
+   assertTrue(p.neo.lines.contains("PEAK BRIGHTNESS / REPORT MAY BE DELAYED"));
+   assertTrue(p.neo.lines.contains("2026-10-04 03:14:45 UTC"));
+   assertTrue(p.neo.lines.toString().contains("SURFACE DISTANCE 111."));
+   assertEquals("NAV / TERRA",Lang.text("NAV / TERRA"));
+   p.p.edit().putFloat("lat",-39.9f).commit();
+   p.neo.lastSecond=-1;p.draw(canvas,720,748);
+   assertEquals("IMPACT HISTORY / RECORDED",p.neo.log);
+   p.p.edit().putLong("fix",now-6*Neo.H).commit();
+   p.neo.lastSecond=-1;p.draw(canvas,720,748);
+   assertTrue(p.neo.lines.contains("LOCATION UNAVAILABLE"));
+   p.p.edit().putLong("fix",now).putString("provider","NET").commit();
+   assertFalse(NeoPanel.usableFix(p));
+   p.p.edit().putString("provider","FUSED").commit();
+   assertTrue(NeoPanel.usableFix(p));
+   e.lat=Double.NaN;assertTrue(Double.isNaN(p.neo.distance(p,e,now)));
+   Shadows.shadowOf(app).denyPermissions(fine);
+   assertFalse(NeoPanel.usableFix(p));
+  }finally{Lang.italian=old;NeoPanel.batch=new NeoStore.Batch();}
+ }
  @Test public void settingsAndUpdate() throws Exception {
   Main m=Robolectric.buildActivity(Main.class).create().get();
   android.widget.Switch neo=null;
@@ -29,11 +77,11 @@ public class PanelTest {
   installed.setAccessible(true);
   int previous=installed.getInt(null);
   try{
-   installed.setInt(null,33);
-   m.panel.p.edit().putInt(Updates.CODE,34).putString(Updates.VERSION,"6.10").commit();
-   m.versionLabel();assertEquals("6.10",Updates.available(m));
-   assertTrue(m.versionButton.getText().toString().contains("6.10"));
-   installed.setInt(null,34);assertEquals("",Updates.available(m));
+   installed.setInt(null,34);
+   m.panel.p.edit().putInt(Updates.CODE,35).putString(Updates.VERSION,"6.10.1").commit();
+   m.versionLabel();assertEquals("6.10.1",Updates.available(m));
+   assertTrue(m.versionButton.getText().toString().contains("6.10.1"));
+   installed.setInt(null,35);assertEquals("",Updates.available(m));
   }finally{installed.setInt(null,previous);}
  }
  @Test public void launcherDrawer(){

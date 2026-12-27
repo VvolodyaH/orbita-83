@@ -1,6 +1,6 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.10**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.10.1**
 
 Watch the Earth turn on your home screen. Tap the background to switch between up to 18 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
@@ -12,9 +12,9 @@ Watch the Earth turn on your home screen. Tap the background to switch between u
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.10**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.10.apk) · [6.10 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.10)
+[**Download 6.10.1**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.10.1.apk) · [6.10.1 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.10.1)
 
-New in 6.10 • Enable **NEO / PLANETARY DEFENSE** in settings for automatic Earth flybys, impact-risk rankings and recorded atmospheric events. The complete WLAN sources are restored. The 6.9.4 drawer and favorite actions remain available.
+New in 6.10.1 • NEO now uses English throughout. NEARBY EVENT highlights recorded atmospheric flashes within 200 km of your last valid GPS or fused position.
 
 ## Getting started
 
@@ -22,7 +22,7 @@ New in 6.10 • Enable **NEO / PLANETARY DEFENSE** in settings for automatic Ear
 2. In launcher mode, swipe up for apps. Hold the background to open settings and choose your starting channel.
 3. For local weather and nearby aircraft, enable location. These queries may share your location with data providers.
 
-The interface uses Italian when it is your primary system language and English otherwise.
+Outside NEO, the interface uses Italian when it is your primary system language and English otherwise.
 
 From 6.7 onward, Orbita checks the published version on GitHub Pages once a day while Home, Flex or settings are active. A newer build shows UPDATE in the header. Open CFG and tap the version button to visit the download page or check again. Installation always requires your action.
 
@@ -39,7 +39,7 @@ Enable **NEO / PLANETARY DEFENSE** in settings. The launcher and live wallpaper 
 * **Close approach** shows nominal Earth encounters from [CAD](https://ssd-api.jpl.nasa.gov/doc/cad.html). The orange circle marks closest approach. The enlarged Earth is labelled NOT TO SCALE. The solid and dashed lines precede and follow the displayed UTC epoch. LIVE requires bracketing samples. Accelerated prediction and replay display their own epochs and rates.
 * **Impact risk** alternates cumulative probability and cumulative Palermo rankings from [Sentry](https://ssd-api.jpl.nasa.gov/doc/sentry.html). The probability covers the listed interval, not a particular flyby. Torino is the maximum reported rating.
 * **Inbound** is preliminary. [Scout](https://ssd-api.jpl.nasa.gov/doc/scout.html) summary scores are never interpreted as an impact probability. At most one close candidate (within 0.5 LD, four observations or more, analysis less than an hour old) is checked per refresh. The local display filter requires at least 100 samples and at least three flagged virtual impactors and 1% of the sample, with future close approaches within 24 hours clustered within one hour. The approximate countdown refers to median virtual close approach, not ground contact. These are conservative display heuristics, not an alert service. No inferred strike location, corridor or statistical probability is displayed. [ESA Meerkat](https://neo.ssa.esa.int/en/imminent-impactors) was reviewed but no stable machine contract for that table was verified.
-* **Impact history** shows [Fireball](https://ssd-api.jpl.nasa.gov/doc/fireball.html) reports. The target marks peak brightness, not meteorite recovery. Reports can be delayed or omit coordinates.
+* **Impact history** shows [Fireball](https://ssd-api.jpl.nasa.gov/doc/fireball.html) reports. The target marks peak brightness, not meteorite recovery. Reports can be delayed or omit coordinates. NEO checks the last 30 reports for events within 200 km. The distance follows Earth’s surface to the reported peak brightness coordinates. It uses the existing GPS or fused fix (precise permission, under six hours old) on device only. Without a valid fix, the app omits the distance. Flybys and Scout candidates never receive a local event label.
 
 ### Data and validation
 

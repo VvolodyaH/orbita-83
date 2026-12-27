@@ -296,7 +296,7 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.10",26);
+  text("ORBITA  /  83   REV.6.10.1",26);
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}
    else try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(Updates.SITE)));}
@@ -335,7 +335,7 @@ public class Main extends Activity {
   wireSettings();
   toggle(Lang.text("Adatta luminosità CRT"),"light",true);
   toggle("NEO / PLANETARY DEFENSE · NASA/JPL","neo",false);
-  text(Lang.italian?"Passaggi, rischio e bolidi. Dati pubblici JPL anche nello sfondo animato. Non è un sistema di allerta.":"Approaches, risk and fireballs. Public JPL data also in live wallpaper. Not a warning system.",14);
+  text("Automatic JPL monitoring. NEARBY EVENT marks recorded peak brightness within 200 km of your last valid GPS or fused fix. Distance is calculated on this device. Reports may be delayed.",14);
   toggle("HF / PROPAGATION · WSPR.live","hf60",true);
   text(Lang.text("Ricezioni HF mondiali su 9 bande. Campione di 10 minuti aggiornato ogni 5 minuti durante la rotazione. Il filtro entro 150 km usa la posizione solo sul dispositivo."),14);
   toggle(Lang.text("CELL / RF · Segnale LTE e 5G"),"cell60",true);

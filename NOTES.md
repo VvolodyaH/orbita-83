@@ -1,6 +1,6 @@
-# Orbita 83 · 6.10
+# Orbita 83 · 6.10.1
 
-[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.10)
+[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.10.1)
 
 From 6.7 onward, Orbita checks the published version on GitHub Pages once a day while Home, Flex or settings are active. A newer build shows UPDATE in the header. Open CFG and tap the version button to visit the download page or check again. Installation always requires your action.
 

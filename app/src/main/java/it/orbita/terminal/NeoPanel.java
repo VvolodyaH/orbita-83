@@ -45,7 +45,46 @@ final class NeoPanel {
    p.change(17);
   }
  }
- Event select(NeoStore.Batch b,long now){
+ // Only the view holds the derived distance. No device location enters the JPL worker.
+ static final double NEAR_KM=200;
+ double distanceKm=Double.NaN;
+ int localTurns,localIndex;
+ final float[] metres=new float[1];
+ static boolean usableFix(Panel p){
+  if(p==null||!Fix.valid(p.p)||!Fix.fine(p.ctx))return false;
+  String provider=p.p.getString("provider","");
+  return "GPS".equals(provider)||"FUSED".equals(provider);
+ }
+ double distance(Panel p,Event e,long now){
+  if(!usableFix(p))return Double.NaN;
+  return distanceFromFix(p,e,now);
+ }
+ private double distanceFromFix(Panel p,Event e,long now){
+  if(e.type!=HISTORY||e.time<=0||e.time>now||!Double.isFinite(e.lat)||!Double.isFinite(e.lon))
+   return Double.NaN;
+  float lat=p.p.getFloat("lat",Float.NaN),lon=p.p.getFloat("lon",Float.NaN);
+  if(!(abs(lat)<=90&&abs(lon)<=180))return Double.NaN;
+  android.location.Location.distanceBetween(lat,lon,e.lat,e.lon,metres);
+  return metres[0]/1000d;
+ }
+ Event historyEvent(List<Event> events,long now,Panel p){
+  if(usableFix(p)){
+   List<Event> nearby=new ArrayList<>();
+   for(Event e:events)if(distanceFromFix(p,e,now)<=NEAR_KM)nearby.add(e);
+   if(!nearby.isEmpty()){
+    if(localTurns++%2==0)return nearby.get(localIndex++%nearby.size());
+    int count=min(8,events.size());
+    for(int i=0;i<count;i++){
+     Event next=events.get(history++%count);
+     if(!nearby.contains(next))return next;
+    }
+    return nearby.get(localIndex++%nearby.size());
+   }
+  }
+  return events.get(history++%Math.min(8,events.size()));
+ }
+ Event select(NeoStore.Batch b,long now){return select(b,now,null);}
+ Event select(NeoStore.Batch b,long now,Panel p){
   if(b.inbound!=null&&b.inbound.inbound(now))return b.inbound;
   for(int i=0;i<3;i++){
    switch(turn++%3){
@@ -57,12 +96,12 @@ final class NeoPanel {
       if(list.get(idx).id.equals(lastRisk))idx=(idx+1)%list.size();
       lastRisk=list.get(idx).id;return list.get(idx);
      }break;
-    case HISTORY:if(!b.history.isEmpty())return b.history.get(history++%Math.min(8,b.history.size()));break;
+    case HISTORY:if(!b.history.isEmpty())return historyEvent(b.history,now,p);break;
    }
   }
   return null;
  }
- static String tr(String it,String en){return Lang.italian?it:en;}
+
  static String fmt(String f,Object... args){return String.format(Locale.US,f,args);}
  static final DateTimeFormatter DATE=DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss",Locale.US).withZone(ZoneOffset.UTC);
  static String stamp(long t){return DATE.format(Instant.ofEpochMilli(t))+" UTC";}
@@ -77,25 +116,27 @@ final class NeoPanel {
    lines.add(mode);lines.add(stamp(epoch));
    if(range>0)lines.add(fmt("%.0f KM / %.4f LD",range,range/LD));
    lines.add(fmt("CA %.0f KM / %.4f LD",e.min,e.min/LD));
-   lines.add("CA "+stamp(e.time));lines.add(tr("ORA / CA ","NOW / CA ")+clock(e.time-now));
+   lines.add("CA "+stamp(e.time));lines.add("NOW / CA "+clock(e.time-now));
    lines.add(fmt("V @ CA %.3f KM/S",e.velocity));
   }else if(e.type==HISTORY){
-   lines.add(tr("PICCO LUMINOSO / RITARDO POSS.","PEAK LIGHT / DELAY POSSIBLE"));
+   lines.add("PEAK BRIGHTNESS / REPORT MAY BE DELAYED");
+   if(Double.isFinite(distanceKm))lines.add(fmt("SURFACE DISTANCE %.1f KM",distanceKm));
+   else if(Double.isFinite(e.lat))lines.add("LOCATION UNAVAILABLE");
    lines.add(stamp(e.time));lines.add(clock(e.time-now));
    if(Double.isFinite(e.lat))lines.add(fmt("LAT %+.2f° LON %+.2f°",e.lat,e.lon));
    if(e.alt>0)lines.add(fmt("ALT %.1f KM",e.alt));
    if(e.velocity>0)lines.add(fmt("V %.2f KM/S",e.velocity));
    if(e.energy>0)lines.add(fmt("E %.4G KT TNT",e.energy));
   }else if(e.type==RISK){
-   lines.add(tr("RISCHIO CUMULATIVO","CUMULATIVE RISK")+" "+e.years);
+   lines.add("CUMULATIVE RISK "+e.years);
    lines.add(fmt("IP CUM %.4G %%",100*e.ip));
    lines.add(fmt("PALERMO CUM %+.2f",e.palermo));
    if(!e.torino.isEmpty())lines.add("TORINO MAX "+e.torino);
   }else{
-   lines.add(tr("CANDIDATO PRELIMINARE","PRELIMINARY CANDIDATE"));
+   lines.add("PRELIMINARY CANDIDATE");
    lines.add("CA ~ "+stamp(e.time));lines.add("CA ~ "+clock(e.time-now));
-   lines.add(tr("ORBITE VIRTUALI ","VIRTUAL IMPACTORS ")+e.hits+"/"+e.total);
-   lines.add(tr("PROBABILITÀ NON PUBBLICATA","PROBABILITY UNPUBLISHED"));
+   lines.add("VIRTUAL IMPACTORS "+e.hits+"/"+e.total);
+   lines.add("PROBABILITY UNPUBLISHED");
   }
   if(e.diameter>0)lines.add(fmt("Ø ~ %.4G M",e.diameter));
   if(!e.name.isEmpty()&&!e.name.equals("("+e.id+")"))lines.add(e.name);
@@ -140,12 +181,12 @@ final class NeoPanel {
   if(!p.power.isInteractive()||h<54||w<60)return;
   long now=System.currentTimeMillis();
   if(current==null||p.elapsed-start>=12||current.type==SCOUT&&(!current.inbound(now)||batch.inbound!=current)){
-   current=select(batch,now);start=p.elapsed;lastSecond=-1;
+   current=select(batch,now,p);start=p.elapsed;lastSecond=-1;
   }
   Event e=current;
   if(e==null){
    log=busy?"JPL RX":"NO DATA";
-   fit(p,busy?Lang.text("ATTESA DATI"):tr("DATI NON DISPONIBILI","NO DATA"),8,36,w-16,p.orange);return;
+   fit(p,busy?"WAITING FOR DATA":"NO DATA",8,36,w-16,p.orange);return;
   }
   float dt=p.elapsed-start;
   boolean eco=p.p.getBoolean("eco",false)||p.power.isPowerSaveMode();
@@ -155,7 +196,7 @@ final class NeoPanel {
   float cy=34+max(0,(h-61-rows*11)/2);
   Track a=e.fresh(now)?e.track:null;
   long epoch=now;
-  String mode=tr("PASSAGGIO NOMINALE","NOMINAL APPROACH");
+  String mode="NOMINAL APPROACH";
   double range=0;
   if(a!=null){
    if((dt<3||eco)&&a.at(now,xyz))mode="LIVE";
@@ -172,8 +213,13 @@ final class NeoPanel {
   }
   String title=e.type==CAD?"CLOSE APPROACH":e.type==RISK?"IMPACT RISK":e.type==SCOUT?"INBOUND":"IMPACT HISTORY";
   String id=e.type==HISTORY?"":e.id;
-  log=title+" "+id;
-  fit(p,log,8,28,w-16,p.white);
+  if(e.type==HISTORY&&lastSecond!=now/1000)distanceKm=distance(p,e,now);
+  boolean near=e.type==HISTORY&&distanceKm<=NEAR_KM;
+  if(e.type==HISTORY){
+   if(lastSecond!=now/1000)log=near?fmt("NEARBY EVENT / RECORDED %s / %.1f KM",stamp(e.time).substring(0,10),distanceKm):
+    "IMPACT HISTORY / RECORDED";
+  }else log=title+" "+id;
+  fit(p,log,8,28,w-16,near?p.orange:p.white);
   if(span>8){
    double ra=gmst(epoch)+phase*.055,tilt=.27;
    if(a!=null){
@@ -218,6 +264,6 @@ final class NeoPanel {
   for(int i=0;i<min(rows,lines.size());i++)
    fit(p,lines.get((first+i)%lines.size()),8,h-21-(rows-1-i)*11,w-16,p.green);
   fit(p,"JPL "+SOURCE[e.type]+(a==null?"":" + Horizons / NOT TO SCALE")+
-   (e.fresh(now)?"":tr(" / OBSOLETO"," / STALE")),8,h-7,w-16,p.orange);
+   (e.fresh(now)?"":" / STALE"),8,h-7,w-16,p.orange);
  }
 }
