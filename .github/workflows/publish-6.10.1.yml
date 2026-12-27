@@ -1,0 +1,20 @@
+name: Publish verified Orbita 83 6.10.1
+on:
+  push:
+    branches: [release/publish-6.10.1]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'VvolodyaH/orbita-83'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the published APK
+        run: |
+          curl --fail --location --retry 3 --output Orbita83_6.10.1.apk https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/049ebd057e6cdc0c2bd210aa37b8102084f30852/orbita-83/Orbita83_6.10.1.apk
+          echo 'ec10d8173b523aa41a61b6a8e6d80198df7dd6cdbe5a7c84f3f1c5d150015bb7  Orbita83_6.10.1.apk' | sha256sum -c -
+      - name: Create release from the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v6.10.1 Orbita83_6.10.1.apk --repo VvolodyaH/orbita-83 --target 0897f3c86005dceccbffeeaf2c15d951e2a26b97 --title 'Orbita 83 6.10.1 · NEO nearby events' --notes 'NEO now uses English throughout. NEARBY EVENT identifies recorded peak brightness within 200 km of the last valid GPS or fused fix. Distance is calculated on device. Reports may be delayed. In-place update tested from 6.10. [Field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Verification and SHA-256](https://github.com/VvolodyaH/orbita-83/tree/0897f3c86005dceccbffeeaf2c15d951e2a26b97/releases/6.10.1)'
