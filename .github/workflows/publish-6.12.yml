@@ -1,0 +1,20 @@
+name: Publish verified Orbita 83 6.12
+on:
+  push:
+    branches: [release/publish-6.12]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'VvolodyaH/orbita-83'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the published APK
+        run: |
+          curl --fail --location --retry 3 --output Orbita83_6.12.apk https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/674dc207bc7274988d5b6fc239bc746cba70d546/orbita-83/Orbita83_6.12.apk
+          echo '4be0f5316c0bd8d3fa1edf4a0b6bbebb15e159b5cc38f26bf6e0743fdffb58b2  Orbita83_6.12.apk' | tee Orbita83_6.12.apk.sha256 | sha256sum -c -
+      - name: Create release from the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v6.12 Orbita83_6.12.apk Orbita83_6.12.apk.sha256 --repo VvolodyaH/orbita-83 --target e7c180ae194dbb4980b49e3ad245f0bf027647ee --title 'Orbita 83 6.12 · Public IP and hold to pause' --notes 'Hold the background to pause automatic rotation while animations continue. Release to resume. Swipe up and tap CFG for settings. Enable PUBLIC IP / GEO to see the public IPv4 or IPv6 address visible to ipwho.is and an estimate of your network exit. No GPS sent for this lookup. Tested upgrade from 6.11. [Field guide](https://vvolodyah.github.io/orbita-83/#public-ip) · [Verification and SHA-256](https://github.com/VvolodyaH/orbita-83/tree/e7c180ae194dbb4980b49e3ad245f0bf027647ee/releases/6.12)'
