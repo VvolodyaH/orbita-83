@@ -1,0 +1,20 @@
+name: Publish verified Orbita 83 6.11
+on:
+  push:
+    branches: [release/publish-6.11]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'VvolodyaH/orbita-83'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the published APK
+        run: |
+          curl --fail --location --retry 3 --output Orbita83_6.11.apk https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/7d9546c50e7c887122cd8e0c5aa3ca0387c2573b/orbita-83/Orbita83_6.11.apk
+          echo '822d2f221199b9c64a57da60107f5014ab983efb0344e8bcf8df7943179f441b  Orbita83_6.11.apk' | tee Orbita83_6.11.apk.sha256 | sha256sum -c -
+      - name: Create release from the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v6.11 Orbita83_6.11.apk Orbita83_6.11.apk.sha256 --repo VvolodyaH/orbita-83 --target f329b159e75e54717bd76418665df0aa58bfdc71 --title 'Orbita 83 6.11 · SUBSEA — Global Network' --notes 'Explore 521 submarine cable systems on an offline schematic globe. Enable SUBSEA in settings for cable profiles, local distances, SubTel Forum reports and IODA connectivity observations. The adapted late 2022 TeleGeography map via Steve Song is CC BY-NC-SA 3.0. Pulses are decorative. Internet anomalies do not establish physical cable failures. Tested upgrade from 6.10.1. [Field guide](https://vvolodyah.github.io/orbita-83/#subsea) · [Verification and SHA-256](https://github.com/VvolodyaH/orbita-83/tree/f329b159e75e54717bd76418665df0aa58bfdc71/releases/6.11)'
