@@ -71,7 +71,7 @@ public class Main extends Activity {
  }
  void toggle(String s,String key,boolean def){
   Switch v=new Switch(this);v.setText(s);v.setTextSize(16);v.setTextColor(Color.WHITE);v.setChecked(panel.p.getBoolean(key,def));v.setOnCheckedChangeListener((b,on)->{panel.p.edit().putBoolean(key,on).apply();
-   if(key.equals("neo")&&!on&&panel.p.getInt("channel",0)==17){
+   if(!on&&((key.equals("neo")&&panel.p.getInt("channel",0)==17)||(key.equals("subsea")&&panel.p.getInt("channel",0)==18))){
     panel.p.edit().putInt("channel",0).apply();
     channelButton.setText(Lang.text("Avvio / ")+panel.titles[0]);
    }
@@ -108,7 +108,12 @@ public class Main extends Activity {
   show();
  }
  void choose(){
-  new AlertDialog.Builder(this).setTitle(Lang.text("Canale iniziale")).setItems(panel.p.getBoolean("neo",false)?panel.titles:java.util.Arrays.copyOf(panel.titles,17),(d,index)->{
+  java.util.List<String> list=new java.util.ArrayList<>(java.util.Arrays.asList(panel.titles));
+  if(!panel.p.getBoolean("subsea",false))list.remove(18);
+  if(!panel.p.getBoolean("neo",false))list.remove(17);
+  new AlertDialog.Builder(this).setTitle(Lang.text("Canale iniziale")).setItems(list.toArray(new String[0]),(d,i)->{
+   int index=java.util.Arrays.asList(panel.titles).indexOf(list.get(i));
+   if(index==18&&!panel.p.getBoolean("subsea",false))return;
    if(index==17&&!panel.p.getBoolean("neo",false))return;
    panel.p.edit().putInt("channel",index).apply();panel.change(index);
    channelButton.setText(Lang.text("Avvio / ")+panel.titles[index]);
@@ -296,7 +301,7 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.10.1",26);
+  text("ORBITA  /  83   REV.6.11",26);
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}
    else try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(Updates.SITE)));}
@@ -336,6 +341,9 @@ public class Main extends Activity {
   toggle(Lang.text("Adatta luminosità CRT"),"light",true);
   toggle("NEO / PLANETARY DEFENSE · NASA/JPL","neo",false);
   text("Automatic JPL monitoring. NEARBY EVENT marks recorded peak brightness within 200 km of your last valid GPS or fused fix. Distance is calculated on this device. Reports may be delayed.",14);
+  toggle("SUBSEA / GLOBAL NETWORK","subsea",false);
+  text(Lang.italian?"Mappa schematica di fine 2022. Distanze calcolate sul dispositivo. Gli impulsi sono decorativi.":"Late 2022 schematic map. Distances calculated on device. Pulses are decorative.",14);
+  text("TeleGeography / Open Undersea Cable Map · CC BY-NC-SA 3.0 · Natural Earth · IODA · SubTel Forum",13);
   toggle("HF / PROPAGATION · WSPR.live","hf60",true);
   text(Lang.text("Ricezioni HF mondiali su 9 bande. Campione di 10 minuti aggiornato ogni 5 minuti durante la rotazione. Il filtro entro 150 km usa la posizione solo sul dispositivo."),14);
   toggle(Lang.text("CELL / RF · Segnale LTE e 5G"),"cell60",true);

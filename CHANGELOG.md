@@ -1,5 +1,11 @@
 # Changes
 
+## 6.11 (36) · SUBSEA — Global Network
+
+- Optional English channel in the launcher and wallpaper with offline 2022 cable routes, profiles and local distance calculations.
+- Separate cached SubTel Forum reports and Georgia Tech IODA observations. No new permission or background service.
+- Existing channel numbers and startup preferences are preserved.
+
 ## 6.10.1 (35)
 
 - NEO always uses English, including its settings description and SYSLOG messages. Other channels retain their language preferences.

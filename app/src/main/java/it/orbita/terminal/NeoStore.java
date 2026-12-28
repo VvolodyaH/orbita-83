@@ -48,6 +48,9 @@ final class NeoStore {
   Files.move(tmp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
  }
  <T> T load(int slot,String url,long now,Reader<T> reader){
+  return load(slot,url,now,TTL[slot],reader);
+ }
+ <T> T load(int slot,String url,long now,long ttl,Reader<T> reader){
   Path file=dir.resolve("neo"+slot),retry=dir.resolve("neo"+slot+".retry");
   T old=null;int failures=0;
   try{
@@ -55,7 +58,7 @@ final class NeoStore {
    long stamp=Long.parseLong(parts[1]);
    if(url.equals(parts[0])&&stamp<=now){
     old=reader.parse(parts[2],stamp);
-    if(now-stamp<TTL[slot]){due=Math.min(due,stamp+TTL[slot]);return old;}
+    if(now-stamp<ttl){due=Math.min(due,stamp+ttl);return old;}
    }
   }catch(Exception ignored){}
   try{
@@ -71,7 +74,7 @@ final class NeoStore {
    T parsed=reader.parse(raw,now);
    save(file,url+"\n"+now+"\n"+raw);
    Files.deleteIfExists(retry);
-   due=Math.min(due,now+TTL[slot]);
+   due=Math.min(due,now+ttl);
    return parsed;
   }catch(Exception bad){
    long next=now+Math.min(H,300000L<<Math.min(4,failures));

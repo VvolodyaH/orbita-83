@@ -1,8 +1,8 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.10.1**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.11**
 
-Watch the Earth turn on your home screen. Tap the background to switch between up to 18 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
+Watch the Earth turn on your home screen. Tap the background to switch between up to 19 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
 [**Latest signed APK**](https://vvolodyah.github.io/orbita-83/) · [Setup & screenshots](https://vvolodyah.github.io/orbita-83/) · [Field guide](https://vvolodyah.github.io/orbita-83/#guide) · [SHA-256](https://vvolodyah.github.io/orbita-83/SHA256SUMS.txt)
 
@@ -12,9 +12,9 @@ Watch the Earth turn on your home screen. Tap the background to switch between u
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.10.1**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.10.1.apk) · [6.10.1 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.10.1)
+[**Download 6.11**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.11.apk) · [6.11 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.11)
 
-New in 6.10.1 • NEO now uses English throughout. NEARBY EVENT highlights recorded atmospheric flashes within 200 km of your last valid GPS or fused position.
+New in 6.11 • Explore 521 submarine cable systems in SUBSEA. Compare the late 2022 map with recent reports and Internet anomalies.
 
 ## Getting started
 
@@ -22,7 +22,7 @@ New in 6.10.1 • NEO now uses English throughout. NEARBY EVENT highlights recor
 2. In launcher mode, swipe up for apps. Hold the background to open settings and choose your starting channel.
 3. For local weather and nearby aircraft, enable location. These queries may share your location with data providers.
 
-Outside NEO, the interface uses Italian when it is your primary system language and English otherwise.
+Outside NEO and SUBSEA, the interface uses Italian when it is your primary system language and English otherwise.
 
 From 6.7 onward, Orbita checks the published version on GitHub Pages once a day while Home, Flex or settings are active. A newer build shows UPDATE in the header. Open CFG and tap the version button to visit the download page or check again. Installation always requires your action.
 
@@ -31,6 +31,12 @@ From 6.7 onward, Orbita checks the published version on GitHub Pages once a day 
 Open the repository root in Android Studio with Android SDK 35. Run `./gradlew assembleDebug` on macOS or Linux, or `.\gradlew.bat assembleDebug` on Windows.
 
 [Technical notes / Note tecniche](NOTES.md) · [SGP4 license](SGP4-LICENSE.txt) · [Data sources and credits](https://vvolodyah.github.io/orbita-83/)
+
+## SUBSEA — Global Network
+
+Enable [SUBSEA](https://vvolodyah.github.io/orbita-83/#subsea) for an offline globe, cable profiles and approximate distances to mapped landings. A valid GPS or fused fix stays on the device for this calculation. The channel separately displays dated SubTel Forum maintenance and fault reports and country signals from Georgia Tech IODA. Pulses are decorative.
+
+The adapted late 2022 [TeleGeography archive via Steve Song](https://github.com/stevesong/open_undersea_cable_map) is distributed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Noncommercial use only for this map. See [sources, changes and limitations](releases/6.11).
 
 ## NEO — Planetary Defense
 
