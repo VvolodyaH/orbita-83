@@ -28,7 +28,7 @@ public class Lock extends Activity {
    public boolean onDoubleTap(MotionEvent e){unlock();return true;}
    public boolean onScroll(MotionEvent a,MotionEvent b,float dx,float dy){if(a!=null&&a.getY()-b.getY()>60*getResources().getDisplayMetrics().density)unlock();return true;}
   });
-  wall.setOnTouchListener((v,e)->{g.onTouchEvent(e);return true;});
+  wall.setOnTouchListener((v,e)->{wall.panel.contact(e.getActionMasked());g.onTouchEvent(e);return true;});
  }
  protected void onResume(){
   super.onResume();

@@ -172,7 +172,7 @@ final class Lang {
    case " · richiesta su ":return " · requested on ";
    case "Avvio negato su ":return "Launch denied on ";
    case "Posto libero. Tocca per scegliere un’app":return "Empty slot. Tap to choose an app";
-   case "Scorri verso l’alto per le app. Tieni premuto per le impostazioni.":return "Swipe up for apps. Press and hold for settings.";
+   case "Tieni premuto per fermare la rotazione. Scorri verso l’alto e tocca CFG per le impostazioni.":return "Hold to pause rotation. Swipe up and tap CFG for settings.";
    case "SSID / PERMESSO POSIZIONE":return "SSID / LOCATION ACCESS";
    case "WIFI / N.D.":return "WIFI / N/A";
    case "N.D.":return "N/A";

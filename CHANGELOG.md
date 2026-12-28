@@ -1,5 +1,11 @@
 # Changes
 
+## 6.12 (37) · Public IP / GEO
+
+- Added an optional English channel with an estimated network exit, VPN transport indicator and in-memory cache shared across Home, Flex and wallpaper.
+- A held background pauses the automatic channel timer while animations continue. Release or cancel resumes the remaining time. Swipe up and tap CFG for settings.
+- Existing channel IDs, icon gestures and preferences are retained.
+
 ## 6.11 (36) · SUBSEA — Global Network
 
 - Optional English channel in the launcher and wallpaper with offline 2022 cable routes, profiles and local distance calculations.

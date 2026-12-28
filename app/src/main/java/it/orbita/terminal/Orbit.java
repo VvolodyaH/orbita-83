@@ -18,12 +18,13 @@ public class Orbit extends WallpaperService {
   public void onCreate(SurfaceHolder s){super.onCreate(s);setTouchEventsEnabled(true);setOffsetNotificationsEnabled(false);}
   float downX,downY;
   public void onTouchEvent(MotionEvent e){
+   panel.contact(e.getActionMasked());
    if(e.getAction()==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();}
-   if(e.getAction()==MotionEvent.ACTION_UP&&e.getEventTime()-e.getDownTime()<450&&Math.hypot(e.getX()-downX,e.getY()-downY)<ViewConfiguration.get(Orbit.this).getScaledTouchSlop())panel.tap();
+   if(e.getAction()==MotionEvent.ACTION_UP&&e.getEventTime()-e.getDownTime()<Math.min(450,ViewConfiguration.getLongPressTimeout())&&Math.hypot(e.getX()-downX,e.getY()-downY)<ViewConfiguration.get(Orbit.this).getScaledTouchSlop())panel.tap();
   }
   public void onVisibilityChanged(boolean v){visible=v;panel.listen(v);if(v&&Fix.background(Orbit.this)){Fix.schedule(Orbit.this);Fix.check(Orbit.this,null);}run();}
   public void onSurfaceChanged(SurfaceHolder s,int f,int w,int ht){super.onSurfaceChanged(s,f,w,ht);ready=true;run();}
-  public void onSurfaceDestroyed(SurfaceHolder s){ready=false;h.removeCallbacks(this);super.onSurfaceDestroyed(s);}
+  public void onSurfaceDestroyed(SurfaceHolder s){ready=false;panel.contact(MotionEvent.ACTION_CANCEL);h.removeCallbacks(this);super.onSurfaceDestroyed(s);}
   public void onDestroy(){h.removeCallbacks(this);panel.listen(false);super.onDestroy();}
   public void run(){
    h.removeCallbacks(this);if(!ready||!visible)return;

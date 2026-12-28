@@ -215,7 +215,7 @@ public class Home extends Activity {
    int[] e=Surface.edges(i);
    root.setPadding(e[0]+dp(4),Math.max(dp(4),e[1]),e[2]+dp(4),Math.max(dp(flip?prefs.getInt("coverInset",38):7),e[3]));return i;
   });setContentView(root);
-  wall.setContentDescription(Lang.text("Scorri verso l’alto per le app. Tieni premuto per le impostazioni."));
+  wall.setContentDescription(Lang.text("Tieni premuto per fermare la rotazione. Scorri verso l’alto e tocca CFG per le impostazioni."));
   wall.setOnClickListener(v->wall.panel.tap());
   wall.setOnTouchListener(new View.OnTouchListener(){
    float x,y;
@@ -225,14 +225,17 @@ public class Home extends Activity {
      case MotionEvent.ACTION_UP:
       if(y-e.getY()>dp(52))open();
       else if(Math.hypot(x-e.getX(),y-e.getY())<dp(20)){
-       if(e.getEventTime()-e.getDownTime()>=ViewConfiguration.getLongPressTimeout())settings();
-       else v.performClick();
+       if(e.getEventTime()-e.getDownTime()<ViewConfiguration.getLongPressTimeout())v.performClick();
       }
     }
     return true;
    }
   });
   if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0,this::back);
+ }
+ public boolean dispatchTouchEvent(MotionEvent e){
+  if(wall!=null&&drawer==null)wall.panel.contact(e.getActionMasked());
+  return super.dispatchTouchEvent(e);
  }
  void settings(){close();startActivity(new Intent(this,Main.class).putExtra("config",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP));}
  void close(){
@@ -396,7 +399,7 @@ public class Home extends Activity {
  void back(){if(drawer==null&&flip&&compact(this))return;if(drawer==null&&this instanceof Cover)finish();else if(drawer==null&&getIntent().getBooleanExtra("trial",false))finish();else close();}
  public void onBackPressed(){back();}
  protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);close();}
- public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f&&drawer==null){Surface.bars(this);wall.live(true);}}
+ public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(!f&&wall!=null)wall.panel.contact(MotionEvent.ACTION_CANCEL);if(f&&drawer==null){Surface.bars(this);wall.live(true);}}
  protected void onResume(){super.onResume();Fix.foreground(this,true);FlipAgent.resume(this);if(flip)FlexReturn.clear();dock.setVisibility(flip&&!prefs.getBoolean("coverDock",true)?View.GONE:View.VISIBLE);root.requestApplyInsets();reload();if(drawer==null){Surface.bars(this);wall.live(true);}}
  protected void onPause(){Fix.foreground(this,false);FlipAgent.pause(this);super.onPause();wall.live(false);}
  protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("realFlex",this instanceof Cover&&compact(this));}

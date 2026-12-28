@@ -1,8 +1,8 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.11**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.12**
 
-Watch the Earth turn on your home screen. Tap the background to switch between up to 19 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
+Watch the Earth turn on your home screen. Tap the background to switch between up to 20 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
 [**Latest signed APK**](https://vvolodyah.github.io/orbita-83/) · [Setup & screenshots](https://vvolodyah.github.io/orbita-83/) · [Field guide](https://vvolodyah.github.io/orbita-83/#guide) · [SHA-256](https://vvolodyah.github.io/orbita-83/SHA256SUMS.txt)
 
@@ -12,17 +12,17 @@ Watch the Earth turn on your home screen. Tap the background to switch between u
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.11**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.11.apk) · [6.11 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.11)
+[**Download 6.12**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.12.apk) · [6.12 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.12)
 
-New in 6.11 • Explore 521 submarine cable systems in SUBSEA. Compare the late 2022 map with recent reports and Internet anomalies.
+New in 6.12 • Hold the background to pause channel rotation. Enable PUBLIC IP / GEO in CFG to see your Internet exit.
 
 ## Getting started
 
 1. Install the APK and open Orbita 83. Choose it as your Home app or select it in Android’s live wallpaper picker.
-2. In launcher mode, swipe up for apps. Hold the background to open settings and choose your starting channel.
+2. In launcher mode, swipe up for apps. Tap CFG in the drawer for settings. Hold the background to pause automatic channel changes and release to resume.
 3. For local weather and nearby aircraft, enable location. These queries may share your location with data providers.
 
-Outside NEO and SUBSEA, the interface uses Italian when it is your primary system language and English otherwise.
+Outside PUBLIC IP, NEO and SUBSEA, the interface uses Italian when it is your primary system language and English otherwise.
 
 From 6.7 onward, Orbita checks the published version on GitHub Pages once a day while Home, Flex or settings are active. A newer build shows UPDATE in the header. Open CFG and tap the version button to visit the download page or check again. Installation always requires your action.
 
@@ -31,6 +31,10 @@ From 6.7 onward, Orbita checks the published version on GitHub Pages once a day 
 Open the repository root in Android Studio with Android SDK 35. Run `./gradlew assembleDebug` on macOS or Linux, or `.\gradlew.bat assembleDebug` on Windows.
 
 [Technical notes / Note tecniche](NOTES.md) · [SGP4 license](SGP4-LICENSE.txt) · [Data sources and credits](https://vvolodyah.github.io/orbita-83/)
+
+## Public IP / GEO
+
+Enable PUBLIC IP / GEO to see the IPv4 or IPv6 address used for the lookup. The globe estimates the network exit location, which can differ from your GPS position. A VPN or mobile gateway may place it far away. The lookup provider sees the public IP. Orbita sends no GPS coordinates or device IDs for this feature. Results are cached in process memory for 15 minutes. Hide this channel before sharing your screen. [Provider documentation](https://ipwhois.io/documentation) · [Privacy and testing](releases/6.12)
 
 ## SUBSEA — Global Network
 
