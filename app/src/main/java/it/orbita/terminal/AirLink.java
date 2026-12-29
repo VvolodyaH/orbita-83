@@ -33,6 +33,7 @@ final class AirLink {
    try{
     // 60 NM includes the 100 km circle even after rounding its centre.
     String url=String.format(Locale.US,"https://api.adsb.lol/v2/lat/%.1f/lon/%.1f/dist/60",lat,lon);
+    if(OrbitaApp.asleep)return;
     h=(HttpURLConnection)new URL(url).openConnection();
     h.setConnectTimeout(7000);h.setReadTimeout(10000);
     h.setRequestProperty("User-Agent","Orbita83/2.1 (personal Android wallpaper)");

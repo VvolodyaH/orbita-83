@@ -60,7 +60,7 @@ class CellRF {
   Context app=ctx.getApplicationContext();int token=epoch;
   worker.execute(()->{
    try{
-    if(!Fix.prefs(app).getBoolean("cell60",true))return;
+    if(OrbitaApp.asleep||!Fix.prefs(app).getBoolean("cell60",true))return;
     TelephonyManager tm=app.getSystemService(TelephonyManager.class);
     read(tm.getAllCellInfo(),token);
     if(fresh)try{requestFresh(tm,token);}catch(RuntimeException ignored){}

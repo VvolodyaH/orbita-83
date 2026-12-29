@@ -65,6 +65,7 @@ public final class FlipAgent extends Service implements DisplayManager.DisplayLi
  final Runnable tick=this::evaluate;
  final BroadcastReceiver receiver=new BroadcastReceiver(){
   public void onReceive(Context c,Intent i){
+   hinge(!OrbitaApp.sleep(c));
    if(Intent.ACTION_SCREEN_OFF.equals(i.getAction())){logic.ready=false;FlexReturn.clear();}
    signal();
   }
@@ -88,15 +89,19 @@ public final class FlipAgent extends Service implements DisplayManager.DisplayLi
    try{getSystemService(NotificationManager.class).notify(530,updated);}catch(SecurityException ignored){}
   }
  }
+ boolean tracking;
+ void hinge(boolean on){
+  if(Build.VERSION.SDK_INT<30||tracking==on||sm==null)return;
+  if(!on){sm.unregisterListener(this);tracking=false;angle=-1;return;}
+  Sensor s=sm.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE);
+  if(s!=null)try{tracking=sm.registerListener(this,s,SensorManager.SENSOR_DELAY_NORMAL);}catch(RuntimeException ignored){}
+ }
  public void onCreate(){
   super.onCreate();instance=this;
   startForeground(530,serviceNotification());
   dm=getSystemService(DisplayManager.class);dm.registerDisplayListener(this,h);
   sm=getSystemService(SensorManager.class);
-  if(Build.VERSION.SDK_INT>=30){
-   Sensor hinge=sm.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE);
-   if(hinge!=null)try{sm.registerListener(this,hinge,SensorManager.SENSOR_DELAY_NORMAL);}catch(RuntimeException ignored){}
-  }
+  hinge(!OrbitaApp.sleep(this));
   IntentFilter f=new IntentFilter(Intent.ACTION_SCREEN_ON);f.addAction(Intent.ACTION_SCREEN_OFF);f.addAction(Intent.ACTION_USER_PRESENT);
   if(Build.VERSION.SDK_INT>=33)registerReceiver(receiver,f,RECEIVER_NOT_EXPORTED);else registerReceiver(receiver,f);
   registered=true;since=System.currentTimeMillis();signal();
@@ -118,6 +123,7 @@ public final class FlipAgent extends Service implements DisplayManager.DisplayLi
  public void onDisplayChanged(int id){signal();}
  public void onDisplayRemoved(int id){signal();}
  public void onSensorChanged(SensorEvent e){
+  if(!tracking)return;
   float prev=angle;angle=e.values[0];
   if(prev<0||(prev<=5)!=(angle<=5)||(prev>=12)!=(angle>=12))signal();
  }
@@ -148,6 +154,7 @@ public final class FlipAgent extends Service implements DisplayManager.DisplayLi
  void evaluate(){
   h.removeCallbacks(tick);
   if(!enabled(this)){stopSelf();return;}
+  if(OrbitaApp.sleep(this))return;
   long now=SystemClock.elapsedRealtime();
   Display inner=dm.getDisplay(Display.DEFAULT_DISPLAY),cover=null;
   boolean internalOn=inner!=null&&inner.getState()==Display.STATE_ON&&!small(inner);

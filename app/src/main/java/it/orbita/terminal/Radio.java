@@ -98,7 +98,10 @@ final class Radio {
    a.next=now+minutes[i]*60000L;int rev=a.rev;
    pool.execute(()->{
     try{
+     if(OrbitaApp.asleep){if(a.rev==rev)a.next=0;return;}
      List<Item> list;
+     long sampled=now;
+     FeedCache cache=FeedCache.allowed(k)?new FeedCache(app.getCacheDir(),k,minutes[i]*60000L):null;
      if(k.equals("calendar"))list=agenda(app,now);
      else{
       String raw;
@@ -110,10 +113,16 @@ final class Radio {
        if(k.equals("wiki"))url=url.replace("{day}",LocalDate.now(ZoneOffset.UTC).minusDays(1).format(DateTimeFormatter.ofPattern("yyyy/MM/dd",Locale.US)));
        if(k.equals("aqi"))url=url.replace("{lat}",String.format(Locale.US,"%.2f",lat)).replace("{lng}",String.format(Locale.US,"%.2f",lon));
        long start=android.os.SystemClock.elapsedRealtime();
-       raw=new String(Feeds.read(url,k.equals("cve2")?45000:k.equals("arxiv")?75000:1600000),"UTF-8");
+       raw=cache==null?null:cache.read(now);
+       if(raw!=null)sampled=cache.stamp;
+       else raw=new String(Feeds.read(url,k.equals("cve2")?45000:k.equals("arxiv")?75000:1600000),"UTF-8");
        if(k.equals("ai")||k.equals("gh")||k.equals("discord")){list=parse(k,raw,now);list.get(0).detail+=" / "+(android.os.SystemClock.elapsedRealtime()-start)+" MS";publish(a,rev,list,now);return;}
       }
-      list=parse(k,raw,now);
+      list=parse(k,raw,sampled);
+      if(cache!=null&&a.rev==rev){
+       if(cache.stamp>0)a.next=sampled+minutes[i]*60000L;
+       else if(!list.isEmpty())cache.save(raw,now);
+      }
       if(k.equals("lazio")&&!town.isEmpty()){
        String needle=town.toLowerCase(Locale.ITALIAN);
        list.sort(Comparator.comparingInt(x->x.title.toLowerCase(Locale.ITALIAN).contains(needle)?0:1));
@@ -130,7 +139,7 @@ final class Radio {
        publish(slots[27],slots[27].rev,timer,now);
       }catch(Exception ignored){}
      }
-     publish(a,rev,list,now);
+     publish(a,rev,list,sampled);
     }catch(Exception e){
      if(a.rev==rev){a.failed=true;a.next=System.currentTimeMillis()+Math.min(15,minutes[i])*60000L;if(now-a.time>Math.max(30,minutes[i]*2)*60000L)publish(a,rev,Collections.emptyList(),now);}
     }

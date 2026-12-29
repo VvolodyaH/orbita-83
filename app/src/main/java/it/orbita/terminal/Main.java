@@ -105,7 +105,7 @@ public class Main extends Activity {
   preview=new View(this){
    final android.graphics.Rect visibleArea=new android.graphics.Rect();
    protected void onVisibilityChanged(View v,int visibility){super.onVisibilityChanged(v,visibility);if(visibility==VISIBLE)invalidate();}
-   protected void onDraw(Canvas c){if(!isShown()||!panel.power.isInteractive())return;if(!getGlobalVisibleRect(visibleArea)){postInvalidateDelayed(250);return;}panel.draw(c,getWidth(),getHeight());postInvalidateDelayed(55);}
+   protected void onDraw(Canvas c){if(!isShown()||!panel.power.isInteractive())return;if(!getGlobalVisibleRect(visibleArea)){panel.listen(false);postInvalidateDelayed(250);return;}if(!panel.listening&&Fix.clients.contains(Main.this))panel.listen(true);panel.draw(c,getWidth(),getHeight());postInvalidateDelayed(panel.frameDelay());}
   };
   preview.setOnTouchListener((v,e)->{
    panel.contact(e.getActionMasked());
@@ -313,7 +313,7 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.12.2",26);
+  text("ORBITA  /  83   REV.6.13",26);
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}
    else try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(Updates.SITE)));}
@@ -373,6 +373,8 @@ public class Main extends Activity {
   toggle(Lang.text("Eventi automatici"),"events",true);
   toggle(Lang.text("USGS, NOAA e orbita ISS"),"feeds",true);
   toggle(Lang.text("Radar locale RainViewer"),"rain",true);
+  toggle(Lang.italian?"Deep Sleep · pausa a schermo spento":"Deep Sleep · pause when screen is off","deepSleep",false);
+  text(Lang.italian?"Sospende GPS, meteo e cerniera a schermo spento. Auto Flex riprende al risveglio.":"Pauses GPS, weather and hinge sensing while the screen is off. Auto Flex resumes on wake.",14);
   toggle(Lang.text("Glitch CRT"),"glitch",true);toggle(Lang.text("Aerei entro 100 km"),"air",true);toggle(Lang.text("Bussola radar"),"compass",true);toggle(Lang.text("Risparmio energetico · 8 fps"),"eco",false);toggle(Lang.text("Meteo online"),"web",true);
   status=text("",15);
   text(Lang.text("Posizione per Terra, meteo e radar. GPS e rete per massimo 30 s. NET accettata solo entro ±100 m. Per spostamenti oltre 2 km serve GPS o FUSED preciso. Controllo orario, nuovo tentativo dopo 5 min se fallisce con Home, Flex o app visibili. Disattiva per eliminare la posizione."),14);

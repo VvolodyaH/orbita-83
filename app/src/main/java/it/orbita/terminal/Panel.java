@@ -65,7 +65,7 @@ class Panel implements SensorEventListener {
  void ticker(float w,float y){
   if(!band)return;
   long now=SystemClock.elapsedRealtime();
-  float dt=Math.max(0f,Math.min(.12f,(now-scrollTime)*.001f));
+  float dt=Math.max(0f,Math.min(.2f,(now-scrollTime)*.001f));
   if(now!=scrollTime){scrollA+=dt*31;scrollB+=dt*39;scrollTime=now;}
   c.save();c.translate(0,y);
   box(0,0,w,31,0xff04130e);line(0,0,w,0,dim);line(0,31,w,31,dim);
@@ -212,7 +212,7 @@ class Panel implements SensorEventListener {
  void updateAir(float la,float lo,boolean known,long now){
   if(!p.getBoolean("air",true))AirLink.clear("OFF");
   else if(!known)AirLink.clear("NO FIX");
-  else AirLink.poll(p,la,lo,now);
+  else if(!compactLayout)AirLink.poll(p,la,lo,now);
   if(known&&(now>declUntil||Math.abs(lastDeclLat-la)+Math.abs(lastDeclLon-lo)>.03)){
    declination=(float)Math.toRadians(new GeomagneticField(la,lo,0,now).getDeclination());
    declUntil=now+86400000L;lastDeclLat=la;lastDeclLon=lo;
@@ -230,18 +230,57 @@ class Panel implements SensorEventListener {
   }
   flightNow=now;
  }
+ static final java.util.Set<Panel> active=java.util.Collections.newSetFromMap(new java.util.WeakHashMap<Panel,Boolean>());
+ boolean listening,compactLayout,glitchFrame;
+ int sensorMask;
+ long memoryDue;
  void listen(boolean on){
-  if(!on){radioVisible=false;contact(MotionEvent.ACTION_CANCEL);}
-  sm.unregisterListener(this);
-  compassTime=0;vector=false;
-  if(on){
-   Sensor rv=sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
-   if(rv!=null)vector=sm.registerListener(this,rv,50000);
-  }
-  if(on)for(int type:new int[]{1,5,2,6}){
-   if(type==1&&vector)continue; Sensor s=sm.getDefaultSensor(type);if(s!=null)sm.registerListener(this,s,50000);
-  }
+  listening=on;
+  if(on)active.add(this);else active.remove(this);
+  if(!on){radioVisible=false;contact(MotionEvent.ACTION_CANCEL);sensors(0);}
   last=-5000;
+ }
+ boolean sensor(int type,int period){
+  Sensor s=sm.getDefaultSensor(type);
+  return s!=null&&sm.registerListener(this,s,period);
+ }
+ void drop(int type){
+  Sensor s=sm.getDefaultSensor(type);
+  if(s!=null)sm.unregisterListener(this,s);
+ }
+ void sensors(int mask){
+  if(mask==sensorMask)return;
+  int diff=mask^sensorMask;
+  sensorMask=mask;
+  if(mask==0){
+   sm.unregisterListener(this);compassTime=0;vector=compass=false;return;
+  }
+  if((diff&PowerPolicy.LIGHT)!=0){
+   if((mask&PowerPolicy.LIGHT)!=0)sensor(Sensor.TYPE_LIGHT,250000);
+   else drop(Sensor.TYPE_LIGHT);
+  }
+  if((diff&PowerPolicy.COMPASS)!=0){
+   compassTime=0;compass=false;
+   drop(Sensor.TYPE_ROTATION_VECTOR);drop(Sensor.TYPE_ACCELEROMETER);
+   vector=false;
+   if((mask&PowerPolicy.COMPASS)!=0){
+    vector=sensor(Sensor.TYPE_ROTATION_VECTOR,50000);
+    if(!vector)sensor(Sensor.TYPE_ACCELEROMETER,50000);
+   }
+  }
+  if((diff&PowerPolicy.LOG)!=0){
+   if((mask&PowerPolicy.LOG)!=0)sensor(Sensor.TYPE_PRESSURE,1000000);
+   else drop(Sensor.TYPE_PRESSURE);
+  }
+  if((diff&(PowerPolicy.COMPASS|PowerPolicy.LOG))!=0){
+   drop(Sensor.TYPE_MAGNETIC_FIELD);
+   if(!vector&&(mask&PowerPolicy.COMPASS)!=0)sensor(Sensor.TYPE_MAGNETIC_FIELD,50000);
+   else if((mask&PowerPolicy.LOG)!=0)sensor(Sensor.TYPE_MAGNETIC_FIELD,1000000);
+  }
+ }
+ int frameDelay(){
+  return PowerPolicy.frame(page,p.getBoolean("eco",false)||power.isPowerSaveMode(),
+    glitchFrame||elapsed<.5f||age<.45f,!compactLayout&&band);
  }
  public void onAccuracyChanged(Sensor s,int i){}
  public void onSensorChanged(SensorEvent e){
@@ -249,7 +288,7 @@ class Panel implements SensorEventListener {
    if(e.accuracy!=SensorManager.SENSOR_STATUS_UNRELIABLE){SensorManager.getRotationMatrixFromVector(matrix,e.values);direction();}
    return;
   }
-  if(!vector&&(e.sensor.getType()==1||e.sensor.getType()==2)){
+  if(!vector&&(sensorMask&PowerPolicy.COMPASS)!=0&&(e.sensor.getType()==1||e.sensor.getType()==2)){
    float[] filtered=e.sensor.getType()==1?gravity:mag;
    for(int i=0;i<3;i++)filtered[i]+=.3f*(e.values[i]-filtered[i]);
    if(SensorManager.getRotationMatrix(matrix,null,gravity,mag))direction();
@@ -336,11 +375,15 @@ class Panel implements SensorEventListener {
   }
   int current=ctx.getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
   amps=current==Integer.MIN_VALUE?"--":current/1000+" mA";
-  android.app.ActivityManager.MemoryInfo info=new android.app.ActivityManager.MemoryInfo();
+  long uptimeMs=SystemClock.elapsedRealtime();
+  if(uptimeMs>=memoryDue){
+   memoryDue=uptimeMs+15000;
+   android.app.ActivityManager.MemoryInfo info=new android.app.ActivityManager.MemoryInfo();
   ctx.getSystemService(android.app.ActivityManager.class).getMemoryInfo(info);
   memory=(int)(100-100*info.availMem/Math.max(1,info.totalMem));
   StatFs fs=new StatFs(Environment.getDataDirectory().getPath());
   storage=(int)(100-100*fs.getAvailableBytes()/Math.max(1,fs.getTotalBytes()));
+  }
   long rx=android.net.TrafficStats.getTotalRxBytes(),tx=android.net.TrafficStats.getTotalTxBytes();
   sample(now,rx,tx);
   uptime=SystemClock.elapsedRealtime()/60000;
@@ -464,7 +507,15 @@ class Panel implements SensorEventListener {
   line(0,h-1,7,h-1,dim);
  }
  void draw(Canvas canvas,int width,int height){
+  if(OrbitaApp.asleep)return;
   c=canvas;long ms=SystemClock.elapsedRealtime();
+  float ratio=(float)width/Math.max(1,height);
+  boolean small=(ctx instanceof Home&&((Home)ctx).flip)||(ratio>.74f&&ratio<1.34f&&Math.max(width,height)<1150);
+  if(small!=compactLayout){compactLayout=small;last=-5000;}
+  if(listening){
+   int row=(int)(((ms%86400000)/1000f)/1.26f)%18;
+   sensors(PowerPolicy.sensors(small,p.getBoolean("light",true),p.getBoolean("compass",true),row));
+  }
   if(start<0){start=ms;page=p.getInt("channel",0);}
   if(channel!=p.getInt("channel",0)){channel=p.getInt("channel",0);change(channel);}
   if(page==19&&!p.getBoolean("publicIp",false))change(0);
@@ -486,9 +537,11 @@ class Panel implements SensorEventListener {
   dim=green&0xffffff|0x50000000;
   c.drawColor(0xff020908);
   layout(width,height);
+  glitchFrame=false;
   if(p.getBoolean("glitch",true)){
    float pulse=t%8.7f;
    if(pulse<.15f||(kp>=5&&t%3.1f<.11f)||t%13.17f<.08f){
+    glitchFrame=true;
     rng.setSeed((long)(t*19));
     float off=width*.015f;
     float cut=height*(.18f+.62f*rng.nextFloat());
@@ -509,8 +562,7 @@ class Panel implements SensorEventListener {
  }
  void layout(int width,int height){
   c.save();
-  float ratio=(float)width/Math.max(1,height);
-  if((ctx instanceof Home && ((Home)ctx).flip)||(ratio>.74f&&ratio<1.34f&&Math.max(width,height)<1150)){
+  if(compactLayout){
    float k=Math.min(width/360f,height/265f);
    c.scale(k,k);
    float cw=width/k-16,ch=height/k;

@@ -1,6 +1,6 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.12.2**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.13**
 
 Watch the Earth turn on your home screen. Tap the background to switch between up to 20 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
@@ -12,9 +12,9 @@ Watch the Earth turn on your home screen. Tap the background to switch between u
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.12.2**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.12.2.apk) · [6.12.2 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.12.2)
+[**Download 6.13**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.13.apk) · [6.13 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.13)
 
-New in 6.12.2 • Orbita reads cell and Wi-Fi link details only when their channels are visible. Returning to Home respects the location retry timer.
+New in 6.13 • Adaptive frame rates, fewer sensor reads and optional Deep Sleep. Turn it on in CFG to pause location, weather and hinge sensing while the screen is off.
 
 ## Getting started
 

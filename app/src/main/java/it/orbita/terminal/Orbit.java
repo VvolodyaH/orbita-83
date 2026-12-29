@@ -15,7 +15,14 @@ public class Orbit extends WallpaperService {
   Handler h=new Handler(Looper.getMainLooper());
   Panel panel=new Panel(Orbit.this);
   boolean visible,ready;
-  public void onCreate(SurfaceHolder s){super.onCreate(s);setTouchEventsEnabled(true);setOffsetNotificationsEnabled(false);}
+  final BroadcastReceiver resume=new BroadcastReceiver(){
+   public void onReceive(Context c,Intent i){if(visible)h.post(Live.this);}
+  };
+  public void onCreate(SurfaceHolder s){super.onCreate(s);
+   IntentFilter filter=new IntentFilter(Intent.ACTION_SCREEN_ON);
+   if(Build.VERSION.SDK_INT>=33)registerReceiver(resume,filter,RECEIVER_NOT_EXPORTED);
+   else registerReceiver(resume,filter);
+   setTouchEventsEnabled(true);setOffsetNotificationsEnabled(false);}
   float downX,downY;
   public void onTouchEvent(MotionEvent e){
    panel.contact(e.getActionMasked());
@@ -25,9 +32,10 @@ public class Orbit extends WallpaperService {
   public void onVisibilityChanged(boolean v){visible=v;panel.listen(v);if(v&&Fix.background(Orbit.this)){Fix.schedule(Orbit.this);Fix.check(Orbit.this,null);}run();}
   public void onSurfaceChanged(SurfaceHolder s,int f,int w,int ht){super.onSurfaceChanged(s,f,w,ht);ready=true;run();}
   public void onSurfaceDestroyed(SurfaceHolder s){ready=false;panel.contact(MotionEvent.ACTION_CANCEL);h.removeCallbacks(this);super.onSurfaceDestroyed(s);}
-  public void onDestroy(){h.removeCallbacks(this);panel.listen(false);super.onDestroy();}
+  public void onDestroy(){unregisterReceiver(resume);h.removeCallbacks(this);panel.listen(false);super.onDestroy();}
   public void run(){
    h.removeCallbacks(this);if(!ready||!visible)return;
+   if(OrbitaApp.asleep)return;
    SurfaceHolder holder=getSurfaceHolder();
    Canvas c=null;
    try{c=holder.lockHardwareCanvas();}catch(Exception ignored){try{c=holder.lockCanvas();}catch(Exception skip){}}
@@ -39,7 +47,7 @@ public class Orbit extends WallpaperService {
     c.drawColor(0xff020908);c.translate((c.getWidth()-w)/2f,(c.getHeight()-ht)/2f);
     panel.draw(c,w,ht);
    }finally{holder.unlockCanvasAndPost(c);}
-   h.postDelayed(this,panel.p.getBoolean("eco",false)||panel.power.isPowerSaveMode()?125:42);
+   h.postDelayed(this,panel.frameDelay());
   }
  }
 }
@@ -54,7 +62,7 @@ class Weather {
  }
  static synchronized void update(SharedPreferences p){
   String city=Fix.key(p);if(!target.equals(city)){target=city;next=0;}
-  if(busy||System.currentTimeMillis()<next||!p.getBoolean("web",true))return;
+  if(OrbitaApp.asleep||busy||System.currentTimeMillis()<next||!p.getBoolean("web",true))return;
   long saved=p.getLong("time",0);
   if(city.equalsIgnoreCase(p.getString("place",""))&&saved<=System.currentTimeMillis()&&System.currentTimeMillis()-saved<1800000){next=saved+1800000;return;}
 
@@ -62,12 +70,14 @@ class Weather {
   new Thread(()->{
    long delay=300000;
    try{
+    if(OrbitaApp.asleep)return;
     double lat=42.242,lon=12.346;
     if(city.startsWith("@")){String[] ll=city.substring(1).split(",");lat=Double.parseDouble(ll[0]);lon=Double.parseDouble(ll[1]);}
     else if(!city.equalsIgnoreCase("Nepi")){
      JSONObject r=read("https://geocoding-api.open-meteo.com/v1/search?count=1&language="+(Lang.italian?"it":"en")+"&name="+URLEncoder.encode(city,"UTF-8")).getJSONArray("results").getJSONObject(0);
      lat=r.getDouble("latitude");lon=r.getDouble("longitude");
     }
+    if(OrbitaApp.asleep)return;
     JSONObject r=read("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m").getJSONObject("current");
     int n=r.getInt("weather_code");
     String sky=n==0?"SERENO":n<3?"POCO NUV.":n==3?"COPERTO":n<50?"NEBBIA":n<60?"PIOVIGGINE":n<70?"PIOGGIA":n<80?"NEVE":n<83?"ROVESCI":n<90?"NEVE":"TEMPORALE";

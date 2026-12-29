@@ -1,6 +1,7 @@
 package it.orbita.terminal;
 class ReleaseInfoTest {
  public static void main(String[] args){
+  assert ReleaseInfo.newer(39,40,"6.13");
   assert ReleaseInfo.newer(38,39,"6.12.2");
   assert ReleaseInfo.newer(24,25,"6.8");
   assert !ReleaseInfo.newer(24,24,"6.7");

@@ -1,6 +1,8 @@
-# Orbita 83 · 6.12.2
+# Orbita 83 · 6.13
 
-[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.12.2)
+[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.13)
+
+Deep Sleep è facoltativo e disattivato per impostazione predefinita. Con lo schermo spento sospende localizzazione, meteo e sensore della cerniera. Al risveglio riprende i controlli previsti. Le richieste già avviate possono terminare.
 
 From 6.7 onward, Orbita checks the published version on GitHub Pages once a day while Home, Flex or settings are active. A newer build shows UPDATE in the header. Open CFG and tap the version button to visit the download page or check again. Installation always requires your action.
 

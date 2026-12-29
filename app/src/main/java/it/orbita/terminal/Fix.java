@@ -38,7 +38,7 @@ public class Fix extends JobService {
  static void plan(Context ctx){
   timer.removeCallbacksAndMessages(null);
   Context c=ctx.getApplicationContext();
-  if(clients.isEmpty()||!prefs(c).getBoolean("gps",false)||!allowed(c)||pending!=null)return;
+  if(clients.isEmpty()||OrbitaApp.asleep||!prefs(c).getBoolean("gps",false)||!allowed(c)||pending!=null)return;
   timer.postDelayed(()->{if(!clients.isEmpty())check(c,null);},Math.max(1000,delay(prefs(c))));
  }
  static void foreground(Context owner,boolean active){
@@ -58,6 +58,13 @@ public class Fix extends JobService {
      }
     },1200);
    }
+  }
+ }
+ static void suspend(Context c){
+  timer.removeCallbacksAndMessages(null);
+  if(pending!=null){
+   prefs(c).edit().putString("posState","Ricerca sospesa").apply();
+   stop(c);
   }
  }
  static void stop(Context c){
@@ -136,6 +143,7 @@ public class Fix extends JobService {
   }
   void complete(){
    if(pending!=this)return;
+   if(OrbitaApp.sleep(c)){suspend(c);return;}
    if(!allowed(c)||!p.getBoolean("gps",false)){disable(c);return;}
    if(best==null||age(best)>PositionPolicy.RECENT){
     p.edit().putString("posState",(rejected.isEmpty()?"Nessun nuovo segnale valido":rejected)+
@@ -163,7 +171,7 @@ public class Fix extends JobService {
  static boolean check(Context context,Runnable callback){return check(context,callback,false);}
  static boolean check(Context context,Runnable callback,boolean force){
   Context c=context.getApplicationContext();SharedPreferences p=prefs(c);
-  if(!allowed(c)||!p.getBoolean("gps",false))return false;
+  if(!allowed(c)||!p.getBoolean("gps",false)||OrbitaApp.sleep(c))return false;
   if(pending!=null){
    if(!force)return false;
    stop(c);

@@ -12,7 +12,7 @@ class Surface extends View {
  protected void onDraw(Canvas c){
   if(!active||!panel.power.isInteractive())return;
   panel.draw(c,getWidth(),getHeight());
-  postInvalidateDelayed(panel.p.getBoolean("eco",false)||panel.power.isPowerSaveMode()?125:42);
+  postInvalidateDelayed(panel.frameDelay());
  }
  static void bars(Activity a){
   Window w=a.getWindow();

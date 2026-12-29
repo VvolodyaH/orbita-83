@@ -136,14 +136,31 @@ public class Home extends Activity {
 
  }
  int revision;
+ boolean watching,dirty=true;
+ final Runnable refreshPackages=()->{if(!isDestroyed()&&Fix.clients.contains(this)&&dirty)reload();};
+ void packagesChanged(){
+  dirty=true;revision++;
+  root.removeCallbacks(refreshPackages);
+  root.postDelayed(refreshPackages,250);
+ }
+ final LauncherApps.Callback packages=new LauncherApps.Callback(){
+  public void onPackageAdded(String n,UserHandle u){packagesChanged();}
+  public void onPackageRemoved(String n,UserHandle u){packagesChanged();}
+  public void onPackageChanged(String n,UserHandle u){packagesChanged();}
+  public void onPackagesAvailable(String[] n,UserHandle u,boolean r){packagesChanged();}
+  public void onPackagesUnavailable(String[] n,UserHandle u,boolean r){packagesChanged();}
+  public void onPackagesSuspended(String[] n,UserHandle u){packagesChanged();}
+  public void onPackagesUnsuspended(String[] n,UserHandle u){packagesChanged();}
+ };
  void reload(){
+  dirty=false;
   final int token=++revision;
   new Thread(()->{
    ArrayList<Entry> list=new ArrayList<>();
    try{
     for(LauncherActivityInfo a:launch.getActivityList(null,android.os.Process.myUserHandle()))
      if(!a.getComponentName().getPackageName().equals(getPackageName()))list.add(new Entry(a,iconPx));
-   }catch(RuntimeException ignored){return;}
+   }catch(RuntimeException ignored){runOnUiThread(()->{if(token==revision)dirty=true;});return;}
    list.sort((a,b)->a.name.compareToIgnoreCase(b.name));
    runOnUiThread(()->{
     if(token!=revision||isDestroyed())return;
@@ -400,10 +417,13 @@ public class Home extends Activity {
  public void onBackPressed(){back();}
  protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);close();}
  public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(!f&&wall!=null)wall.panel.contact(MotionEvent.ACTION_CANCEL);if(f&&drawer==null){Surface.bars(this);wall.live(true);}}
- protected void onResume(){super.onResume();Fix.foreground(this,true);FlipAgent.resume(this);if(flip)FlexReturn.clear();dock.setVisibility(flip&&!prefs.getBoolean("coverDock",true)?View.GONE:View.VISIBLE);root.requestApplyInsets();reload();if(drawer==null){Surface.bars(this);wall.live(true);}}
+ protected void onResume(){super.onResume();Fix.foreground(this,true);FlipAgent.resume(this);if(flip)FlexReturn.clear();dock.setVisibility(flip&&!prefs.getBoolean("coverDock",true)?View.GONE:View.VISIBLE);root.requestApplyInsets();
+  if(!watching)try{launch.registerCallback(packages);watching=true;}catch(RuntimeException ignored){}
+  if(dirty||!watching)reload();
+  if(drawer==null){Surface.bars(this);wall.live(true);}}
  protected void onPause(){Fix.foreground(this,false);FlipAgent.pause(this);super.onPause();wall.live(false);}
  protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("realFlex",this instanceof Cover&&compact(this));}
  public void onTrimMemory(int level){super.onTrimMemory(level);if(level>=TRIM_MEMORY_BACKGROUND||level==TRIM_MEMORY_RUNNING_CRITICAL)AppIcons.queue.trim(AppIcons.budget/4);}
- protected void onDestroy(){FlipAgent.screens.remove(this);super.onDestroy();}
+ protected void onDestroy(){if(watching)launch.unregisterCallback(packages);if(root!=null)root.removeCallbacks(refreshPackages);FlipAgent.screens.remove(this);super.onDestroy();}
  protected void onStop(){super.onStop();if(drawer!=null)close();wall.live(false);}
 }

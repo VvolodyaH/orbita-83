@@ -31,6 +31,7 @@ final class Feeds {
   }
  }
  static byte[] read(String url,int max)throws Exception{
+  if(OrbitaApp.asleep)throw new InterruptedIOException();
   HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();
   h.setConnectTimeout(6000);h.setReadTimeout(9000);
   h.setRequestProperty("User-Agent","Orbita83/2.0 (Android wallpaper)");
