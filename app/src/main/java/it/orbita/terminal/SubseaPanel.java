@@ -208,7 +208,7 @@ final class SubseaPanel {
   sn=p.sin(angle);cs=p.cos(angle);ct=p.cos(tilt);st=p.sin(tilt);
   p.geography(r,(float)angle,ct,st,sn,cs);p.ring(0,0,r,p.dim);
   faint.rewind();future.rewind();bright.rewind();proposed.rewind();distance.rewind();
-  int color=mode>=3?0xffff964a:p.green;
+  final int color=0xffff964a;
   int skip=r<60?3:r<85?2:1;
   for(int j=0;j<m.cables.size();j++){
    Cable c=m.cables.get(j);boolean on=focus.contains(c);
@@ -216,8 +216,8 @@ final class SubseaPanel {
    Path path=on?(c.planned?proposed:bright):(c.planned?future:faint);
    for(int i=0;i<c.branches.size();i++)trace(path,c.branches.get(i));
   }
-  int low=p.green&0xffffff|(focus.isEmpty()?0x74000000:0x34000000);
-  stroke(p,faint,low,.62f,null);stroke(p,future,low,.66f,dash);
+  int low=(color&0xffffff)|(focus.isEmpty()?0xc0000000:0x90000000);
+  stroke(p,faint,low,.9f,null);stroke(p,future,low,.9f,dash);
   stroke(p,bright,color&0xffffff|0x35000000,3,null);stroke(p,bright,color,1.4f,null);
   stroke(p,proposed,color,1.3f,dash);
   if(nodes.length<2*m.sites.size())nodes=new float[2*m.sites.size()];
@@ -231,7 +231,7 @@ final class SubseaPanel {
    for(Site site:c.sites){project(site);if(z>=0)p.dot(x,y,1.5f,color);}
    if(!eco)pulse(p,c.main,t,color);
   }
-  if(mode==0&&!eco)for(int j=0;j<m.cables.size();j+=29)pulse(p,m.cables.get(j).main,t+j,p.green);
+  if(mode==0&&!eco)for(int j=0;j<m.cables.size();j+=29)pulse(p,m.cables.get(j).main,t+j,color);
   if(guide!=null){
    trace(distance,guide);stroke(p,distance,p.white,1.2f,dots);project(user);
    if(z>=0){p.ring(x,y,4,p.white);p.dot(x,y,1,p.white);}

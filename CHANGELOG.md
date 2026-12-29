@@ -1,5 +1,9 @@
 # Changes
 
+## 6.12.1 (38) · SUBSEA
+
+- Show orange cables in all five views. Increase background line width and opacity while keeping selected routes brighter and planned routes dashed.
+
 ## 6.12 (37) · Public IP / GEO
 
 - Added an optional English channel with an estimated network exit, VPN transport indicator and in-memory cache shared across Home, Flex and wallpaper.
