@@ -29,6 +29,9 @@ public class PanelTest {
   reports.add(e);
   assertSame(e,p.neo.historyEvent(reports,now,p));
   assertSame(other,p.neo.historyEvent(reports,now,p));
+  // Keep the background refresh from replacing this test's recorded batch.
+  long savedNext=NeoPanel.next;
+  NeoPanel.next=now+3600000;
   NeoStore.Batch b=new NeoStore.Batch();b.history=Arrays.asList(e);NeoPanel.batch=b;
   p.p.edit().putInt("channel",17).commit();
   p.page=p.channel=17;p.last=android.os.SystemClock.elapsedRealtime();p.start=p.last;
@@ -57,7 +60,7 @@ public class PanelTest {
    e.lat=Double.NaN;assertTrue(Double.isNaN(p.neo.distance(p,e,now)));
    Shadows.shadowOf(app).denyPermissions(fine);
    assertFalse(NeoPanel.usableFix(p));
-  }finally{Lang.italian=old;NeoPanel.batch=new NeoStore.Batch();}
+  }finally{Lang.italian=old;NeoPanel.batch=new NeoStore.Batch();NeoPanel.next=savedNext;}
  }
  @Test public void settingsAndUpdate() throws Exception {
   Main m=Robolectric.buildActivity(Main.class).create().get();

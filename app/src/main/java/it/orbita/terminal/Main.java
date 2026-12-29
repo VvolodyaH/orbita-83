@@ -101,7 +101,7 @@ public class Main extends Activity {
   }).show();
  }
  public void onCreate(Bundle b){
-  super.onCreate(b);if(Home.compact(this)&&!getIntent().getBooleanExtra("config",false)){startActivity(new Intent(this,Cover.class));finish();return;}panel=new Panel(this);full=b!=null&&b.getBoolean("full");
+  super.onCreate(b);if(Home.compact(this)&&!getIntent().getBooleanExtra("config",false)){startActivity(new Intent(this,Cover.class));finish();return;}panel=new Panel(this);full=b!=null&&b.getBoolean("full");themesOpen=b!=null&&b.getBoolean("themesOpen");
   preview=new View(this){
    final android.graphics.Rect visibleArea=new android.graphics.Rect();
    protected void onVisibilityChanged(View v,int visibility){super.onVisibilityChanged(v,visibility);if(visibility==VISIBLE)invalidate();}
@@ -306,6 +306,57 @@ public class Main extends Activity {
   AlertDialog dialog=new AlertDialog.Builder(this).setTitle("ORBITA / FLEX").setView(scroll).setPositiveButton(Lang.text("Chiudi"),null).show();
   dialog.setOnDismissListener(d->diag.removeCallbacks(update));diag.postDelayed(update,800);
  }
+ boolean themesOpen;
+ LinearLayout themePane, tabs;
+ Button configTab,themesTab;
+ void buildTabs(){
+  tabs=new LinearLayout(this);
+  menu.addView(tabs,-1,dp(50));
+  configTab=new Button(this);themesTab=new Button(this);
+  configTab.setText("CFG");themesTab.setText("THEMES");
+  for(Button b:new Button[]{configTab,themesTab}){
+   b.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
+   tabs.addView(b,new LinearLayout.LayoutParams(0,-1,1));
+  }
+  configTab.setOnClickListener(v->selectTab(false));
+  themesTab.setOnClickListener(v->selectTab(true));
+  themePane=new LinearLayout(this);themePane.setOrientation(LinearLayout.VERTICAL);
+  menu.addView(themePane,-1,-2);
+  RadioGroup choices=new RadioGroup(this);
+  themePane.addView(choices,-1,-2);
+  RadioButton original=new RadioButton(this),crt=new RadioButton(this);
+  original.setText(Lang.italian?"Originale":"Original");crt.setText("CRT 83");
+  for(RadioButton b:new RadioButton[]{original,crt}){
+   b.setId(View.generateViewId());b.setTextSize(17);b.setTextColor(mint);
+   b.setButtonTintList(android.content.res.ColorStateList.valueOf(mint));
+   b.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);choices.addView(b,-1,dp(50));
+  }
+  choices.check(Crt83.enabled(panel.p)?crt.getId():original.getId());
+  choices.setOnCheckedChangeListener((group,id)->{
+   panel.p.edit().putBoolean(Crt83.KEY,id==crt.getId()).apply();
+   preview.invalidate();
+  });
+  TextView info=new TextView(this);
+  info.setText(Lang.italian?"Solo grafica. I colori e i moduli restano quelli scelti in CFG. Tocca l’anteprima per ingrandirla.":
+    "Visual style only. Colors and modules follow your CFG settings. Tap the preview to enlarge it.");
+  info.setTextColor(mint);info.setTypeface(Typeface.MONOSPACE);info.setPadding(0,dp(6),0,dp(12));
+  themePane.addView(info);
+ }
+ void selectTab(boolean open){
+  themesOpen=open;
+  for(Button b:new Button[]{configTab,themesTab}){
+   boolean active=(b==themesTab)==open;
+   b.setSelected(active);b.setTextColor(active?0xff03110a:mint);
+   b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(active?mint:0xff103025));
+  }
+  for(int i=menu.indexOfChild(tabs)+1;i<menu.getChildCount();i++){
+   View v=menu.getChildAt(i);
+   boolean visible=v==preview||(v==themePane?open:!open);
+   v.setVisibility(visible?View.VISIBLE:View.GONE);
+  }
+  preview.getLayoutParams().height=dp(open?480:308);
+  preview.requestLayout();preview.invalidate();
+ }
  void show(){
   if(preview.getParent()!=null)((ViewGroup)preview.getParent()).removeView(preview);
   Surface.bars(this);if(full){setContentView(Surface.safe(this,preview));return;}
@@ -313,7 +364,8 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.13",26);
+  text("ORBITA  /  83   REV.6.14",26);
+  buildTabs();
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}
    else try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(Updates.SITE)));}
@@ -403,10 +455,10 @@ public class Main extends Activity {
   text(Lang.text("AIR · MAG segue il nord magnetico, TRUE indica nord geografico fisso. GPS usa il rilevamento, CITY la città di riserva. Quota in metri, velocità al suolo in km/h. Dati parziali e differiti, solo per uso illustrativo."),14);
   text(Lang.text("Dati © adsb.lol · ODbL 1.0 ↗"),13).setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.adsb.lol/docs/open-data/api")));}catch(Exception ignored){}});
   text("Radar © RainViewer ↗",13).setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.rainviewer.com/")));}catch(Exception ignored){}});
-  setContentView(s);sync();
+  selectTab(themesOpen);setContentView(s);sync();
  }
- public void onBackPressed(){if(full){full=false;show();}else super.onBackPressed();}
- protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("full",full);}
+ public void onBackPressed(){if(full){full=false;show();}else if(themesOpen)selectTab(false);else super.onBackPressed();}
+ protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("full",full);b.putBoolean("themesOpen",themesOpen);}
  protected void onResume(){super.onResume();Updates.check(this,false);versionLabel();Fix.foreground(this,true);FlipAgent.config=Home.compact(this);
   if(getIntent().getBooleanExtra("showFlex",false)){getIntent().removeExtra("showFlex");flexMenu();}
   if(FlipAgent.enabled(this)&&FlipAgent.instance==null)FlipAgent.set(this,true);

@@ -32,6 +32,7 @@ public class Home extends Activity {
  class Tile extends View implements IconQueue.Target<Bitmap>{
   Paint p=new Paint(3);
   Bitmap icon;
+  LinearGradient cap;int capHeight;
   final Rect dest=new Rect();
   volatile String bound;
   public String iconKey(){return bound;}
@@ -47,21 +48,32 @@ public class Home extends Activity {
   }
   protected void drawableStateChanged(){super.drawableStateChanged();invalidate();}
   protected void onDraw(Canvas c){
+   boolean crt=getParent()==dock&&Crt83.enabled(prefs);
+   if(crt){
+    int h=getHeight();float m=dp(2);
+    if(cap==null||capHeight!=h){capHeight=h;cap=new LinearGradient(0,0,0,h,new int[]{0xfffff8e6,0xffe6dbc3,0xffb3a68f,0xff796d5b},new float[]{0,.77f,.8f,1},Shader.TileMode.CLAMP);}
+    p.setColor(0xffac9d80);if(!isPressed()&&!isFocused())p.setShader(cap);
+    c.drawRoundRect(m,m,getWidth()-m,h-m,dp(5),dp(5),p);p.setShader(null);
+   }
    if(title.isEmpty()&&icon==null&&!isPressed()&&!isFocused())return;
    float w=getWidth(),h=getHeight(),x=w/2,y=h*.405f,r=Math.min(w*.44f,h*.375f),j=r*.38f;
+   if(!crt){
    p.setColor(isPressed()||isFocused()?0xff205842:0xff09241c);
    c.drawRoundRect(x-r,y-r,x+r,y+r,dp(6),dp(6),p);
    p.setColor(color);p.setStrokeWidth(dp(1));
    for(int a=-1;a<=1;a+=2)for(int b=-1;b<=1;b+=2){
     float u=x+r*a,v=y+r*b;c.drawLine(u,v,u-a*j,v,p);c.drawLine(u,v,u,v-b*j,p);
    }
+   }else p.setColor(0xff201c17);
    int q=(int)(r*.8f);
    if(icon!=null){dest.set((int)x-q,(int)y-q,(int)x+q,(int)y+q);c.drawBitmap(icon,null,dest,p);}
    else if(bound!=null){p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(16));c.drawText(title.isEmpty()?"·":title.substring(0,title.offsetByCodePoints(0,1)),x,y-(p.descent()+p.ascent())/2,p);}
    else{c.drawLine(x-j,y,x+j,y,p);c.drawLine(x,y-j,x,y+j,p);}
    p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(small?9:11));
    int n=p.breakText(title,true,w-dp(3),null);
+   if(crt){p.setColor(0xff191711);p.setShadowLayer(dp(1),0,0,0xffeee2c9);}
    c.drawText(n<title.length()?title.substring(0,Math.max(0,n-1))+"…":title,x,h-dp(2),p);
+   if(crt)p.clearShadowLayer();
   }
  }
  int orderMode(){
@@ -418,6 +430,7 @@ public class Home extends Activity {
  protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);close();}
  public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(!f&&wall!=null)wall.panel.contact(MotionEvent.ACTION_CANCEL);if(f&&drawer==null){Surface.bars(this);wall.live(true);}}
  protected void onResume(){super.onResume();Fix.foreground(this,true);FlipAgent.resume(this);if(flip)FlexReturn.clear();dock.setVisibility(flip&&!prefs.getBoolean("coverDock",true)?View.GONE:View.VISIBLE);root.requestApplyInsets();
+  for(int j=0;j<dock.getChildCount();j++)dock.getChildAt(j).invalidate();
   if(!watching)try{launch.registerCallback(packages);watching=true;}catch(RuntimeException ignored){}
   if(dirty||!watching)reload();
   if(drawer==null){Surface.bars(this);wall.live(true);}}

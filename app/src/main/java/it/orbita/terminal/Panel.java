@@ -8,6 +8,7 @@ import java.util.*;
 import java.text.SimpleDateFormat;
 
 class Panel implements SensorEventListener {
+ private Crt83 skin;
  final Context ctx;
  final SharedPreferences p;
  final PowerManager power;
@@ -78,9 +79,11 @@ class Panel implements SensorEventListener {
    StringBuilder strip=new StringBuilder(chars);
    for(int j=0;j<chars;j++)strip.append(text.charAt((off+j)%len));
    int color=i==0?green:orange;
+   if(skin!=null){c.save();c.translate(0,i*15);skin.begin(c,7+i,w,15);c.translate(0,-i*15);}
    c.save();c.clipRect(43,i*15,w,i*15+16);
    label(strip.toString(),44-scroll%6,11+i*15,10,i==0?white:green);c.restore();
    box(0,2+i*15,40,12,color);label(i==0?"MKT":"NEWS",7,11+i*15,10,0xff04100d);
+   if(skin!=null){skin.end(c,7+i,t);c.restore();}
   }
   c.restore();
  }
@@ -529,6 +532,7 @@ class Panel implements SensorEventListener {
   if((page!=sampledPage&&(page==14||page==16))||ms/1000!=last/1000||ms-last>750){data();last=ms;}
   sampledPage=page;
   t=(ms%86400000)/1000f;age=(ms-ping)/1000f;
+  if(!Crt83.enabled(p))skin=null;else if(skin==null)skin=new Crt83();
   int theme=p.getInt("theme",0);
   green=new int[]{0xff64ffac,0xffffb554,0xff64dbff}[theme];
   orange=theme==1?0xff94ffdb:0xffff885a;
@@ -582,6 +586,7 @@ class Panel implements SensorEventListener {
   float w=Math.min(W-20,wide?820:416),h=tall?H-(band?32:0)-22:Math.min(H*.9f-(band?32:0),wide?440:780);
   c.translate((W-w)/2,(H-h-(band?32:0))*.5f);
   ticker(w,h+2);
+  if(skin!=null)skin.begin(c,9,w,18);
   label("ORBITA-83",0,11,14,white);
   boolean active=SystemClock.elapsedRealtime()<noticeUntil;
   String marker=active?Wire.labels[priority]+" / "+notice.src:SystemClock.elapsedRealtime()<eventUntil?event:"// "+(page+1)+"  "+bytes[(int)(t*3)&63];
@@ -593,6 +598,7 @@ class Panel implements SensorEventListener {
   label(offline?"LINK OFF":"RX  "+bytes[(int)(t*9)&63],-w,10,10,orange);
   for(int i=0;i<15;i++)box(w-56-i*3,2,1.8f,9,i%4==0?orange:dim);
   line(0,17,w,17,dim);
+  if(skin!=null)skin.end(c,9,t);
   c.translate(0,24);
   h-=24;
   if(wide){
@@ -615,6 +621,7 @@ class Panel implements SensorEventListener {
  }
  void module(float left,float top,float w,float h,int id){
   c.save();c.translate(left,top);c.clipRect(-1,-1,w+2,h+2);
+  if(skin!=null)skin.begin(c,id,w,h);
   frame(w,h,new String[]{"RTC:00","WX / DATA","DC BUS",titles[page],"AIR / 100 KM","NET / IO","SYSLOG > TTY01"}[id]);
   if(id==6)shell(w,h);
   else if(id==0){
@@ -636,6 +643,7 @@ class Panel implements SensorEventListener {
   }else if(id==3)scope(w,h);
   else if(id==4)radar(w,h);
   else if(h>46)traffic(w,h);
+  if(skin!=null)skin.end(c,id,t);
   c.restore();
  }
  String fmt(float n){return Float.toString(Math.round(n*10)/10f);}

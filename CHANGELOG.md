@@ -1,5 +1,11 @@
 # Changes
 
+## 6.14 (41) · CRT 83
+
+- Open CFG → THEMES and select Original (default) or CRT 83. Tap the live preview to enlarge it. Switch back at any time.
+- CRT 83 frames the existing Android Canvas drawing with molded bezels, indicator lights, vents and a moving glass reflection. The launcher dock keeps its assigned apps, labels and gestures.
+- The new setting is independent of the existing phosphor palette. The same panel renderer serves Home, Flex, the settings preview, wallpaper and the optional lock overlay. The theme adds no network requests, sensors, timers or permissions.
+
 ## 6.13 (40) · Adaptive power use
 
 - Choose a frame interval per view. Target 24 fps for globes, transitions and glitches, 12–16 for charts and tickers, and 8 for quiet text. ECO retains its 8 fps cap.
