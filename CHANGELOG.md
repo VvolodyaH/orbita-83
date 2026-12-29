@@ -1,5 +1,12 @@
 # Changes
 
+## 6.12.2 (39) · Radio and location
+
+- Limit cell sampling to CELL and Wi-Fi link details to WLAN. Keep the last samples and compare cell identities on the next reading. Intermediate handovers may go unseen.
+- Keep optional five-minute device discovery and arrival notices independent of Wi-Fi identifiers.
+- Preserve the five-minute retry interval after interrupting a foreground location request. Successful fixes retain the hourly interval.
+- Skip rendering the settings preview when scrolled out of view.
+
 ## 6.12.1 (38) · SUBSEA
 
 - Show orange cables in all five views. Increase background line width and opacity while keeping selected routes brighter and planned routes dashed.

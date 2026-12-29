@@ -54,7 +54,7 @@ public class Fix extends JobService {
     timer.postDelayed(()->{
      if(clients.isEmpty()&&!background(c)&&pending!=null){
       if(pending.ready())pending.complete();
-      else{prefs(c).edit().remove("try55").putString("posState","Ricerca sospesa").apply();stop(c);}
+      else{prefs(c).edit().putString("posState","Ricerca sospesa").apply();stop(c);}
      }
     },1200);
    }

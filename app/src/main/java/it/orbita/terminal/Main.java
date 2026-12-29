@@ -103,7 +103,9 @@ public class Main extends Activity {
  public void onCreate(Bundle b){
   super.onCreate(b);if(Home.compact(this)&&!getIntent().getBooleanExtra("config",false)){startActivity(new Intent(this,Cover.class));finish();return;}panel=new Panel(this);full=b!=null&&b.getBoolean("full");
   preview=new View(this){
-   protected void onDraw(Canvas c){panel.draw(c,getWidth(),getHeight());postInvalidateDelayed(55);}
+   final android.graphics.Rect visibleArea=new android.graphics.Rect();
+   protected void onVisibilityChanged(View v,int visibility){super.onVisibilityChanged(v,visibility);if(visibility==VISIBLE)invalidate();}
+   protected void onDraw(Canvas c){if(!isShown()||!panel.power.isInteractive())return;if(!getGlobalVisibleRect(visibleArea)){postInvalidateDelayed(250);return;}panel.draw(c,getWidth(),getHeight());postInvalidateDelayed(55);}
   };
   preview.setOnTouchListener((v,e)->{
    panel.contact(e.getActionMasked());
@@ -311,7 +313,7 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.12.1",26);
+  text("ORBITA  /  83   REV.6.12.2",26);
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}
    else try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(Updates.SITE)));}

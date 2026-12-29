@@ -404,7 +404,7 @@ class Panel implements SensorEventListener {
  String positionKey="";long displayedFix;
  void data(){
   if((ctx instanceof Home||ctx instanceof Main)&&Fix.clients.contains(ctx))Updates.check(ctx,false);
-  if((ctx instanceof Home||ctx instanceof Main)&&Fix.clients.contains(ctx))Lan.instance.tick(ctx,SystemClock.elapsedRealtime());
+  if((ctx instanceof Home||ctx instanceof Main)&&Fix.clients.contains(ctx))Lan.instance.tick(ctx,SystemClock.elapsedRealtime(),page==14);
   if(p.getBoolean("neo",false)&&power.isInteractive())neo.tick(this);
   titles[0]=Lang.text("NAV / TERRA");
   Date now=new Date();
@@ -475,7 +475,8 @@ class Panel implements SensorEventListener {
    int q=nextPage();while(q>=6&&q<14&&(pages[q].isEmpty()||!p.getBoolean("wire"+q,true)))q=(q+1)%14;
    change(q);
   }
-  if(ms/1000!=last/1000||ms-last>750){data();last=ms;}
+  if((page!=sampledPage&&(page==14||page==16))||ms/1000!=last/1000||ms-last>750){data();last=ms;}
+  sampledPage=page;
   t=(ms%86400000)/1000f;age=(ms-ping)/1000f;
   int theme=p.getInt("theme",0);
   green=new int[]{0xff64ffac,0xffffb554,0xff64dbff}[theme];
@@ -790,6 +791,7 @@ class Panel implements SensorEventListener {
  }
  Propagation.Sample sampleHF;
  String hfKey="";
+ int sampledPage=-1;
  long cellAlert;
  boolean radioVisible;
  void radioTick(){
@@ -798,7 +800,7 @@ class Panel implements SensorEventListener {
   long now=SystemClock.elapsedRealtime();
   CellRF rf=CellRF.live;
   if(p.getBoolean("cell60",true)){
-   rf.poll(ctx,page==16);
+   if(page==16)rf.poll(ctx);
    if(rf.trace.changed>cellAlert&&now-rf.trace.changed<6000){
     cellAlert=rf.trace.changed;alert("CELL / CHANGE",-1);
    }

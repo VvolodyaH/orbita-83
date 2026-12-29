@@ -13,7 +13,7 @@ final class Lan {
  static final String[] types={"_ipp._tcp","_googlecast._tcp","_airplay._tcp","_smb._tcp","_http._tcp","_workstation._tcp","_raop._tcp","_printer._tcp","_ipps._tcp","_androidtvremote2._tcp","_googlezone._tcp","_hap._tcp","_matter._tcp","_companion-link._tcp","_device-info._tcp","_spotify-connect._tcp"};
  String ssid="",ap="",state="WAIT",id="";
  int freq,rate,rssi;
- long next,stamp,poll;
+ long next,stamp,poll,details;
  final Map<String,String> hosts=new TreeMap<>();
  Cycle active;
  List<String> arrivals=Collections.emptyList();
@@ -27,11 +27,17 @@ final class Lan {
  boolean locked(Context c){return c.getSystemService(KeyguardManager.class).isKeyguardLocked();}
  void reset(){
   if(active!=null)active.end(false);
-  clear();next=0;id="";ssid=ap="";state="OFFLINE";
+  clear();next=0;id="";ssid=ap="";details=0;freq=rate=rssi=0;state="OFFLINE";
  }
- void tick(Context c,long now){
-  if(now<poll)return;
-  poll=now+3000;
+ void tick(Context c,long now,boolean selected){
+  boolean auto=Fix.prefs(c).getBoolean("lanAuto",true);
+  if(!auto&&(active!=null||stamp!=0)){
+   if(active!=null)active.end(false);
+   clear();next=0;state="OFF";
+  }
+  if(!selected&&!auto)return;
+  if(now<poll&&(!selected||now<details))return;
+  poll=now+(selected||active!=null?3000:15000);
   try{
    if(locked(c)){reset();return;}
    Context app=c.getApplicationContext();
@@ -41,15 +47,23 @@ final class Lan {
    if(caps==null||!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)||caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)){
     reset();if(caps!=null&&caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN))state="VPN / PAUSE";return;
    }
-   WifiInfo w=app.getSystemService(WifiManager.class).getConnectionInfo();
-   if(w==null){reset();return;}
-   String mac=w.getBSSID(),name=w.getSSID();
-   String key=net+"|"+mac+"|"+name;
+   // Network identity is enough for discovery, even before WLAN is opened.
+   String key=net.toString();
    if(!key.equals(id)){reset();id=key;}
-   ssid=name==null||WifiManager.UNKNOWN_SSID.equals(name)?Lang.text("SSID / PERMESSO POSIZIONE"):name.replaceAll("^\"|\"$","");
-   ap=mac==null||mac.equals("02:00:00:00:00:00")?"--":mac.toUpperCase(Locale.ROOT);
-   freq=w.getFrequency();rate=w.getLinkSpeed();rssi=w.getRssi();
-   if(!Fix.prefs(c).getBoolean("lanAuto",true)){
+   if(selected&&now>=details){
+    details=now+3000;
+    try{
+     WifiInfo w=app.getSystemService(WifiManager.class).getConnectionInfo();
+     if(w==null)throw new IllegalStateException();
+     String mac=w.getBSSID(),name=w.getSSID();
+     ssid=name==null||WifiManager.UNKNOWN_SSID.equals(name)?Lang.text("SSID / PERMESSO POSIZIONE"):name.replaceAll("^\"|\"$","");
+     ap=mac==null||mac.equals("02:00:00:00:00:00")?"--":mac.toUpperCase(Locale.ROOT);
+     freq=w.getFrequency();rate=w.getLinkSpeed();rssi=w.getRssi();
+    }catch(RuntimeException unavailable){
+     ssid=Lang.text("WIFI / N.D.");ap="--";freq=rate=rssi=0;
+    }
+   }
+   if(!auto){
     if(active!=null)active.end(false);clear();next=0;state="OFF";return;
    }
    if(active==null&&now>=next){

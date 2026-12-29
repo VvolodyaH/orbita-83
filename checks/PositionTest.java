@@ -6,6 +6,7 @@ class PositionTest {
   assert delay(t,0,0)==0;
   assert delay(t+57*60000,t,t)==180000;
   assert delay(t+3600000,t,t)==0;
+  assert delay(t+10000,0,t)==290000; // Resume after an interrupted request.
   assert delay(t+30000,0,t)==270000;
   assert delay(t+300000,t-1,t)==0;
   assert delay(t-1,t,t)==0;

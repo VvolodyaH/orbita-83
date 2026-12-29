@@ -48,18 +48,19 @@ class CellRF {
   if(current!=null||!status.equals(why)){epoch++;current=null;trace.clear();status=why;next=request=0;}
  }
  static boolean available(Context c){return c.getPackageManager().hasSystemFeature("android.hardware.telephony");}
- void poll(Context ctx,boolean selected){
+ void poll(Context ctx){
   long now=SystemClock.elapsedRealtime();
   if(!available(ctx)){clear("NO CELL MODEM");return;}
   if(!Fix.fine(ctx)){clear("PRECISE LOCATION REQUIRED");return;}
   if(Build.VERSION.SDK_INT>=28&&!ctx.getSystemService(LocationManager.class).isLocationEnabled()){clear("LOCATION OFF");return;}
-  if(now<next&&(!selected||now<request))return;
+  if(now<next&&(Build.VERSION.SDK_INT<29||now<request))return;
   next=now+10000;
-  boolean fresh=selected&&now>=request&&Build.VERSION.SDK_INT>=29;
+  boolean fresh=now>=request&&Build.VERSION.SDK_INT>=29;
   if(fresh)request=now+15000;
   Context app=ctx.getApplicationContext();int token=epoch;
   worker.execute(()->{
    try{
+    if(!Fix.prefs(app).getBoolean("cell60",true))return;
     TelephonyManager tm=app.getSystemService(TelephonyManager.class);
     read(tm.getAllCellInfo(),token);
     if(fresh)try{requestFresh(tm,token);}catch(RuntimeException ignored){}
