@@ -1,0 +1,46 @@
+// Port of the Visual Lab tube shader. The input is the live Android panel.
+uniform shader signalMap;
+uniform float2 pixels;
+uniform float2 size;
+uniform float time;
+uniform float boost;
+uniform float phase;
+half4 main(float2 pos){
+ float2 tile=pos/pixels;
+ float2 p=tile*2.-1.;
+ float small=1.-step(20.,size.y);
+ // Invert the projected curvature of the WebGL mesh before sampling the raster.
+ float2 q=p/(1.-float2(.012,.016)*p.yx*p.yx*(1.-small));
+ float2 p2=q*q;
+ float rad=mix(7.,2.5,small);
+ float2 corner=abs(q)*size*.5-size*.5+rad;
+ float edge=length(max(corner,float2(0.)))+min(max(corner.x,corner.y),0.)-rad;
+ if(edge>0.)return half4(0.);
+ float2 warp=q*(1.+float2(.033,.047)*p2.yx*(1.-.94*small));
+ float2 pt=.5+.5*warp*mix(float2(1.075,1.11),float2(1.028,1.015),small);
+ float start=smoothstep(.04,.44,phase);
+ pt.y=.5+(pt.y-.5)/max(.012,start);
+ float visible=step(max(abs(pt.x-.5),abs(pt.y-.5)),.5);
+ float2 uv=clamp(pt,float2(0.),float2(1.))*pixels;
+ float2 d=1.1*pixels/(size*2.5);
+ float3 core=signalMap.eval(uv).rgb;
+ float3 halo=.25*(signalMap.eval(uv+float2(d.x,0.)).rgb+signalMap.eval(uv-float2(d.x,0.)).rgb+
+                   signalMap.eval(uv+float2(0.,d.y)).rgb+signalMap.eval(uv-float2(0.,d.y)).rgb);
+ float scan=.91+.09*cos(tile.y*size.y*3.141593);
+ float dy=(tile.y-fract(time*.29+boost))*10.;
+ float beam=exp(-dy*dy);
+ float3 rgb=float3(.014,.055,.041)+(core*1.04+halo*.32)*visible*scan*(1.+beam*.17);
+ rgb+=float3(.02,.07,.044)*beam;
+ rgb*=1.-.24*dot(p2,p2);
+ rgb+=float3(.34,1.,.73)*exp(-abs(q.y)*93.)*(1.-start);
+ float height=min(11.,size.y*.062);
+ float3 n=normalize(float3(4.*height*q.x*(1.-p2.y)/size.x,-4.*height*q.y*(1.-p2.x)/size.y,1.));
+ float x=q.x+.09*sin(time*.45+boost);
+ float u=x+.57,v=q.y+.79-.08*x;
+ float windowLight=exp(-6.*u*u-12.*v*v);
+ float strips=smoothstep(.025,.055,abs(fract((x-.14*q.y)*5.)-.5));
+ rgb+=float3(.75,.91,1.)*(windowLight*(.055+.064*strips)+.0616*pow(max(0.,dot(n,normalize(float3(-.2,.27,1.)))),85.))*(1.-small);
+ rgb+=float3(.25,.36,.33)*exp(-abs(edge+1.4)*1.5)*(.5-.35*q.y);
+ rgb*=.52+.48*smoothstep(0.,4.,-edge);
+ return half4(half3(clamp(rgb,float3(0.),float3(1.))),1.);
+}

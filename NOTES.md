@@ -1,8 +1,8 @@
-# Orbita 83 · 6.14
+# Orbita 83 · 6.15
 
-[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.14)
+[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.15)
 
-In CFG → THEMES scegli Originale o CRT 83. La scelta è immediata e si conserva al riavvio. Tocca l’anteprima per ingrandirla. La palette verde, ambra o ghiaccio resta indipendente. Le cornici, i riflessi e i tasti del dock sono solo grafici.
+In CFG → THEMES scegli CRT 83 per vedere ogni modulo su un monitor a vetro curvo. Su Android 13 e successivi con accelerazione grafica, lo shader riproduce riflessi, fosfori e accensione in sequenza. Sulle altre superfici gli effetti di luce sono semplificati. PWR è decorativo. Puoi tornare a Originale in qualsiasi momento.
 
 Deep Sleep è facoltativo e disattivato per impostazione predefinita. Con lo schermo spento sospende localizzazione, meteo e sensore della cerniera. Al risveglio riprende i controlli previsti. Le richieste già avviate possono terminare.
 

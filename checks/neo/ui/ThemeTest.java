@@ -49,6 +49,24 @@ public class ThemeTest {
   engine.panel.tap();
   assertEquals(nextWallpaper,engine.panel.page);
  }
+ @Test public void acceleratedFrame()throws Exception{
+  android.content.Context ctx=RuntimeEnvironment.getApplication();
+  try(java.io.InputStream in=ctx.getAssets().open("crt83.agsl")){
+   new RuntimeShader(new java.util.Scanner(in,"UTF-8").useDelimiter("\\A").next());
+  }
+  Panel p=new Panel(ctx);
+  p.p.edit().putBoolean(Crt83.KEY,true).commit();
+  RenderNode root=new RenderNode("test");
+  root.setPosition(0,0,1080,2250);
+  for(int i=0;i<2;i++){
+   SystemClock.sleep(1200);
+   Canvas c=root.beginRecording();
+   assertTrue(c.isHardwareAccelerated());
+   p.draw(c,1080,2250);
+   root.endRecording();
+   assertTrue(root.hasDisplayList());
+  }
+ }
  @Test public void sameGeometry()throws Exception{
   class Recorder extends Panel{
    StringBuilder trace=new StringBuilder();
@@ -73,6 +91,15 @@ public class ThemeTest {
     Canvas c=new Canvas(bm);
     int save=c.getSaveCount();
     p.draw(c,w,h);
+    if(crt){
+     java.lang.reflect.Field skin=Panel.class.getDeclaredField("skin");
+     skin.setAccessible(true);
+     java.lang.reflect.Field boot=Crt83.class.getDeclaredField("boot");
+     boot.setAccessible(true);
+     boot.setLong(skin.get(p),SystemClock.elapsedRealtime()-1200);
+     p.trace.setLength(0);
+     p.draw(c,w,h);
+    }
     assertEquals(save,c.getSaveCount());
     if(before==null)before=bm;
     else if(crt)assertFalse(before.sameAs(bm));
