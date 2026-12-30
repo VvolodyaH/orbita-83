@@ -364,7 +364,7 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.16",26);
+  text("ORBITA  /  83   REV.6.17",26);
   buildTabs();
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}

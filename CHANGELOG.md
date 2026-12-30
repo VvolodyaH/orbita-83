@@ -1,5 +1,9 @@
 # Changes
 
+## 6.17 (44) · CRT 83 dock
+
+Removed the bottom gradient, raised edges and label shadows from the CRT 83 dock. Its flat beige keys still follow the housing brightness. Icons, gestures and the Original theme are unchanged.
+
 ## 6.16 (43) · CRT 83 dock
 
 The dock keys now use the same beige as the monitor housings. Their brightness follows the existing manual and ambient dimming settings. App icons keep their own colors and labels adjust for contrast. Original and module behavior are unchanged.

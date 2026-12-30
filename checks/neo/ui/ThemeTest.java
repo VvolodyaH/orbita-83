@@ -62,9 +62,11 @@ public class ThemeTest {
   p.lux=100;home.syncDockShade();tile.draw(c);
   int bright=Color.red(b.getPixel(60,12));
   assertTrue(bright<200);
+  for(int y=12;y<132;y++)assertEquals(b.getPixel(12,12),b.getPixel(12,y));
   assertEquals(Color.RED,b.getPixel(60,52));
   p.lux=0;home.syncDockShade();tile.draw(c);
   assertTrue(Color.red(b.getPixel(60,12))<bright);
+  for(int y=12;y<132;y++)assertEquals(b.getPixel(12,12),b.getPixel(12,y));
   assertEquals(Color.RED,b.getPixel(60,52));
   p.p.edit().putBoolean(Crt83.KEY,false).commit();
   home.syncDockShade();

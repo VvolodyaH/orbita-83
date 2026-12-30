@@ -41,7 +41,6 @@ public class Home extends Activity {
  class Tile extends View implements IconQueue.Target<Bitmap>{
   Paint p=new Paint(3);
   Bitmap icon;
-  LinearGradient cap;int capHeight;
   final Rect dest=new Rect();
   volatile String bound;
   public String iconKey(){return bound;}
@@ -60,16 +59,13 @@ public class Home extends Activity {
    boolean crt=getParent()==dock&&Crt83.enabled(prefs);
    if(crt){
     int h=getHeight();float m=dp(2);
-    if(cap==null||capHeight!=h){capHeight=h;cap=new LinearGradient(0,0,0,h,new int[]{0xffe1d6be,0xffcfc3aa,0xffb3a68f,0xff796d5b},new float[]{0,.83f,.86f,1},Shader.TileMode.CLAMP);}
     p.setColor(0xff514b40);
-    c.drawRoundRect(m*.5f,m*.5f,getWidth()-m*.5f,h-m*.25f,dp(6),dp(6),p);
-    p.setColor(0xfff1e7d0);
-    c.drawRoundRect(m,m*.7f,getWidth()-m,h-m,dp(5),dp(5),p);
-    p.setColor(0xffac9d80);if(!isPressed()&&!isFocused())p.setShader(cap);
-    c.drawRoundRect(m,m,getWidth()-m,h-m,dp(5),dp(5),p);p.setShader(null);
+    c.drawRoundRect(m*.5f,m*.5f,getWidth()-m*.5f,h-m*.5f,dp(6),dp(6),p);
+    p.setColor(isPressed()||isFocused()?0xffac9d80:0xffd9ceb5);
+    c.drawRoundRect(m,m,getWidth()-m,h-m,dp(5),dp(5),p);
     // Dim only the molded key, before drawing the app icon and label.
     p.setColor(Math.max(0,dockShade)<<24);
-    c.drawRoundRect(m*.5f,m*.5f,getWidth()-m*.5f,h-m*.25f,dp(6),dp(6),p);
+    c.drawRoundRect(m*.5f,m*.5f,getWidth()-m*.5f,h-m*.5f,dp(6),dp(6),p);
    }
    if(title.isEmpty()&&icon==null&&!isPressed()&&!isFocused())return;
    float w=getWidth(),h=getHeight(),x=w/2,y=h*.405f,r=Math.min(w*.44f,h*.375f),j=r*.38f;
@@ -91,10 +87,8 @@ public class Home extends Activity {
    if(crt){
     boolean dark=dockShade>110;
     p.setColor(dark?0xfffff5df:0xff191711);
-    p.setShadowLayer(dp(1),0,0,dark?0xff191711:0x55eee2c9);
    }
    c.drawText(n<title.length()?title.substring(0,Math.max(0,n-1))+"…":title,x,crt?h*.81f:h-dp(2),p);
-   if(crt)p.clearShadowLayer();
   }
  }
  int orderMode(){
