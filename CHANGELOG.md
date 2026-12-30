@@ -1,5 +1,9 @@
 # Changes
 
+## 6.16 (43) · CRT 83 dock
+
+The dock keys now use the same beige as the monitor housings. Their brightness follows the existing manual and ambient dimming settings. App icons keep their own colors and labels adjust for contrast. Original and module behavior are unchanged.
+
 ## 6.15 (42) · CRT 83
 
 - In CFG → THEMES, CRT 83 now bends the live image of each module independently. The monitor housings, vents, LEDs, striped badge and launcher keys follow the Visual Lab design. The orange power switch is decorative.

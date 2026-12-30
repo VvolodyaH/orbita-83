@@ -1,6 +1,8 @@
-# Orbita 83 · 6.15
+# Orbita 83 · 6.16
 
-[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.15)
+[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.16)
+
+I tasti del dock CRT 83 ora seguono la luminosità della scocca e mantengono i colori delle icone.
 
 In CFG → THEMES scegli CRT 83 per vedere ogni modulo su un monitor a vetro curvo. Su Android 13 e successivi con accelerazione grafica, lo shader riproduce riflessi, fosfori e accensione in sequenza. Sulle altre superfici gli effetti di luce sono semplificati. PWR è decorativo. Puoi tornare a Originale in qualsiasi momento.
 

@@ -12,6 +12,15 @@ public class Home extends Activity {
  Surface wall;
  FrameLayout root;
  LinearLayout drawer,dock;
+ int dockShade=-1;
+ void syncDockShade(){
+  int alpha=Crt83.enabled(prefs)?wall.panel.shadeAlpha():-1;
+  if(alpha==dockShade)return;
+  dockShade=alpha;
+  int light=255-alpha;
+  dock.setBackgroundColor(alpha<0?Color.TRANSPARENT:Color.rgb(182*light/255,169*light/255,145*light/255));
+  for(int j=0;j<dock.getChildCount();j++)dock.getChildAt(j).invalidate();
+ }
  boolean flip;
  static final int DOCK_SIZE=6;
  int slot=-1;
@@ -51,13 +60,16 @@ public class Home extends Activity {
    boolean crt=getParent()==dock&&Crt83.enabled(prefs);
    if(crt){
     int h=getHeight();float m=dp(2);
-    if(cap==null||capHeight!=h){capHeight=h;cap=new LinearGradient(0,0,0,h,new int[]{0xfffff8e6,0xffe6dbc3,0xffb3a68f,0xff796d5b},new float[]{0,.83f,.86f,1},Shader.TileMode.CLAMP);}
+    if(cap==null||capHeight!=h){capHeight=h;cap=new LinearGradient(0,0,0,h,new int[]{0xffe1d6be,0xffcfc3aa,0xffb3a68f,0xff796d5b},new float[]{0,.83f,.86f,1},Shader.TileMode.CLAMP);}
     p.setColor(0xff514b40);
     c.drawRoundRect(m*.5f,m*.5f,getWidth()-m*.5f,h-m*.25f,dp(6),dp(6),p);
-    p.setColor(0xfffff9e9);
+    p.setColor(0xfff1e7d0);
     c.drawRoundRect(m,m*.7f,getWidth()-m,h-m,dp(5),dp(5),p);
     p.setColor(0xffac9d80);if(!isPressed()&&!isFocused())p.setShader(cap);
     c.drawRoundRect(m,m,getWidth()-m,h-m,dp(5),dp(5),p);p.setShader(null);
+    // Dim only the molded key, before drawing the app icon and label.
+    p.setColor(Math.max(0,dockShade)<<24);
+    c.drawRoundRect(m*.5f,m*.5f,getWidth()-m*.5f,h-m*.25f,dp(6),dp(6),p);
    }
    if(title.isEmpty()&&icon==null&&!isPressed()&&!isFocused())return;
    float w=getWidth(),h=getHeight(),x=w/2,y=h*.405f,r=Math.min(w*.44f,h*.375f),j=r*.38f;
@@ -76,7 +88,11 @@ public class Home extends Activity {
    else{c.drawLine(x-j,y,x+j,y,p);c.drawLine(x,y-j,x,y+j,p);}
    p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(small?9:11));
    int n=p.breakText(title,true,w-dp(3),null);
-   if(crt){p.setColor(0xff191711);p.setShadowLayer(dp(1),0,0,0xffeee2c9);}
+   if(crt){
+    boolean dark=dockShade>110;
+    p.setColor(dark?0xfffff5df:0xff191711);
+    p.setShadowLayer(dp(1),0,0,dark?0xff191711:0x55eee2c9);
+   }
    c.drawText(n<title.length()?title.substring(0,Math.max(0,n-1))+"…":title,x,crt?h*.81f:h-dp(2),p);
    if(crt)p.clearShadowLayer();
   }
@@ -233,7 +249,12 @@ public class Home extends Activity {
      getWindowManager().getDefaultDisplay().getDisplayId()==Display.DEFAULT_DISPLAY)){
    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
   }
-  root=new FrameLayout(this);wall=new Surface(this);flip=this instanceof Cover||compact(this);
+  root=new FrameLayout(this);wall=new Surface(this){
+   @Override protected void onDraw(Canvas c){
+    super.onDraw(c);
+    if(active)syncDockShade();
+   }
+  };flip=this instanceof Cover||compact(this);
   iconPx=Math.min(160,dp(flip?36:46));
   prefs=getSharedPreferences("orbita",0);launch=getSystemService(LauncherApps.class);
   LinearLayout column=new LinearLayout(this);column.setOrientation(1);if(this instanceof Cover&&!compact(this)){
@@ -435,8 +456,7 @@ public class Home extends Activity {
  protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);close();}
  public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(!f&&wall!=null)wall.panel.contact(MotionEvent.ACTION_CANCEL);if(f&&drawer==null){Surface.bars(this);wall.live(true);}}
  protected void onResume(){super.onResume();Fix.foreground(this,true);FlipAgent.resume(this);if(flip)FlexReturn.clear();dock.setVisibility(flip&&!prefs.getBoolean("coverDock",true)?View.GONE:View.VISIBLE);root.requestApplyInsets();
-  dock.setBackgroundColor(Crt83.enabled(prefs)?0xffb6a991:Color.TRANSPARENT);
-  for(int j=0;j<dock.getChildCount();j++)dock.getChildAt(j).invalidate();
+  syncDockShade();
   if(!watching)try{launch.registerCallback(packages);watching=true;}catch(RuntimeException ignored){}
   if(dirty||!watching)reload();
   if(drawer==null){Surface.bars(this);wall.live(true);}}

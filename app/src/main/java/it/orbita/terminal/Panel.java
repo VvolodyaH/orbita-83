@@ -562,9 +562,12 @@ class Panel implements SensorEventListener {
   for(int i=1;i<height;i+=4){scan[count++]=0;scan[count++]=i;scan[count++]=width;scan[count++]=i;}
   ink(0x63000000,.92f);c.drawLines(scan,0,count,pen);
   }
+  box(0,0,width,height,shadeAlpha()<<24);
+ }
+ int shadeAlpha(){
   int shade=p.getInt("shade",15);
   if(p.getBoolean("light",true)&&lux>=0)shade+=Math.round(17*Math.max(0,1-lux/40));
-  box(0,0,width,height,shade*255/100<<24);
+  return shade*255/100;
  }
  void layout(int width,int height){
   c.save();

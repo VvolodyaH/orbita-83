@@ -1,6 +1,6 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.15**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.16**
 
 Watch the Earth turn on your home screen. Tap the background to switch between up to 20 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
@@ -12,9 +12,9 @@ Watch the Earth turn on your home screen. Tap the background to switch between u
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.15**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.15.apk) · [6.15 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.15)
+[**Download 6.16**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.16.apk) · [6.16 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.16)
 
-New in 6.15 • Select CRT 83 in CFG → THEMES. Each module gets its own curved screen, reflections and phosphor glow. Accelerated Android 13+ displays use a live shader. Other displays use simplified lighting.
+New in 6.16 • The CRT 83 dock matches the monitor housings and follows their brightness. App icons keep their original colors. Choose CRT 83 in CFG → THEMES.
 
 ## Getting started
 

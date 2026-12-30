@@ -49,6 +49,27 @@ public class ThemeTest {
   engine.panel.tap();
   assertEquals(nextWallpaper,engine.panel.page);
  }
+ @Test public void dockFollowsShell(){
+  Home home=Robolectric.buildActivity(Home.class).create().get();
+  Panel p=home.wall.panel;
+  p.p.edit().putBoolean(Crt83.KEY,true).putInt("shade",15).putBoolean("light",true).commit();
+  Home.Tile tile=(Home.Tile)home.dock.getChildAt(0);
+  tile.layout(0,0,120,144);
+  tile.icon=Bitmap.createBitmap(12,12,Bitmap.Config.ARGB_8888);
+  tile.icon.eraseColor(Color.RED);
+  Bitmap b=Bitmap.createBitmap(120,144,Bitmap.Config.ARGB_8888);
+  Canvas c=new Canvas(b);
+  p.lux=100;home.syncDockShade();tile.draw(c);
+  int bright=Color.red(b.getPixel(60,12));
+  assertTrue(bright<200);
+  assertEquals(Color.RED,b.getPixel(60,52));
+  p.lux=0;home.syncDockShade();tile.draw(c);
+  assertTrue(Color.red(b.getPixel(60,12))<bright);
+  assertEquals(Color.RED,b.getPixel(60,52));
+  p.p.edit().putBoolean(Crt83.KEY,false).commit();
+  home.syncDockShade();
+  assertEquals(-1,home.dockShade);
+ }
  @Test public void acceleratedFrame()throws Exception{
   android.content.Context ctx=RuntimeEnvironment.getApplication();
   try(java.io.InputStream in=ctx.getAssets().open("crt83.agsl")){
