@@ -1,5 +1,9 @@
 # Changes
 
+## 6.18 (45) · Two-way channel navigation
+
+Tap the left half of the background to go back or the right half to advance. Navigation wraps through enabled channels on Home, Flex, live wallpaper and the full-screen preview. Holding to pause and swiping up for apps work as before.
+
 ## 6.17 (44) · CRT 83 dock
 
 Removed the bottom gradient, raised edges and label shadows from the CRT 83 dock. Its flat beige keys still follow the housing brightness. Icons, gestures and the Original theme are unchanged.

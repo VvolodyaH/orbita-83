@@ -10,6 +10,7 @@ import android.net.Uri;
 
 public class Main extends Activity {
  Panel panel;
+ int previewDirection=1;
  TextView status;
  Button versionButton;
  void versionLabel(){
@@ -109,12 +110,14 @@ public class Main extends Activity {
   };
   preview.setOnTouchListener((v,e)->{
    panel.contact(e.getActionMasked());
+   if(e.getActionMasked()==MotionEvent.ACTION_DOWN)previewDirection=Channels.direction(e.getX(),v.getWidth());
+   if(e.getActionMasked()==MotionEvent.ACTION_CANCEL)previewDirection=1;
    if(e.getActionMasked()==MotionEvent.ACTION_UP&&e.getEventTime()-e.getDownTime()>=ViewConfiguration.getLongPressTimeout()){
-    v.cancelLongPress();v.setPressed(false);return true;
+    previewDirection=1;v.cancelLongPress();v.setPressed(false);return true;
    }
    return false;
   });
-  preview.setOnClickListener(v->{if(full)panel.tap();else{full=true;show();}});
+  preview.setOnClickListener(v->{if(full)panel.tap(previewDirection);else{full=true;show();}previewDirection=1;});
   show();
  }
  void choose(){
@@ -364,7 +367,7 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.17",26);
+  text("ORBITA  /  83   REV.6.18",26);
   buildTabs();
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}
@@ -389,7 +392,7 @@ public class Main extends Activity {
    try{startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(this,Orbit.class)));}
    catch(Exception e){try{startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER));}catch(Exception ex){Toast.makeText(this,Lang.text("Apri Sfondi animati dalle impostazioni Android"),1).show();}}
   });
-  text(Lang.text("Tocca per ingrandire, poi tocca per cambiare canale"),13);
+  text(Lang.text("Tocca per ingrandire, poi tocca a sinistra per tornare indietro o a destra per avanzare"),13);
   menu.addView(preview,-1,dp(308));
   String[] names={Lang.text("Fosforo verde"),Lang.text("Ambra"),Lang.text("Ghiaccio")};
   button("CRT  /  "+names[panel.p.getInt("theme",0)],v->{int n=(panel.p.getInt("theme",0)+1)%3;panel.p.edit().putInt("theme",n).apply();((Button)v).setText("CRT  /  "+names[n]);});
@@ -405,7 +408,7 @@ public class Main extends Activity {
   toggle(Lang.text("Adatta luminosità CRT"),"light",true);
   toggle("NEO / PLANETARY DEFENSE · NASA/JPL","neo",false);
   text("Automatic JPL monitoring. NEARBY EVENT marks recorded peak brightness within 200 km of your last valid GPS or fused fix. Distance is calculated on this device. Reports may be delayed.",14);
-  text(Lang.text("Tieni premuto per fermare la rotazione. Scorri verso l’alto e tocca CFG per le impostazioni."),14);
+  text(Lang.text("Tocca a sinistra per tornare indietro o a destra per avanzare. Tieni premuto per fermare la rotazione. Scorri verso l’alto e tocca CFG per le impostazioni."),14);
   toggle("PUBLIC IP / GEO","publicIp",false);
   text(Lang.italian?"Attivando il canale, ipwho.is vede il tuo IP pubblico e ne stima la posizione. Nessun GPS. L’indirizzo compare sullo schermo.":"When enabled, ipwho.is sees your public IP and estimates its location. No GPS. Your address appears on screen.",14);
   toggle("SUBSEA / GLOBAL NETWORK","subsea",false);

@@ -24,20 +24,18 @@ class Panel implements SensorEventListener {
  boolean band=true;
  final SubseaPanel subsea=new SubseaPanel();
  final NeoPanel neo=new NeoPanel();
- int nextPage(){
-  if(page==0&&(ctx instanceof Home||ctx instanceof Main))return 14;
-  if(page==14&&p.getBoolean("hf60",true))return 15;
-  if((page==14||page==15)&&p.getBoolean("cell60",true)&&CellRF.available(ctx))return 16;
-  if((page==0||page>=14&&page<17)&&p.getBoolean("neo",false))return 17;
-  if((page==0||page>=14&&page<=17)&&p.getBoolean("subsea",false))return 18;
-  if((page==0||page>=14&&page<=18)&&p.getBoolean("publicIp",false))return 19;
-  if(page>=14)return 1;
-  for(int n=1;n<=14;n++){
-   int t=(page+n)%14;
-   if(t<6||p.getBoolean("wire"+t,true))return t;
+ boolean channelEnabled(int id){
+  switch(id){
+   case 14:return ctx instanceof Home||ctx instanceof Main;
+   case 15:return channelEnabled(14)&&p.getBoolean("hf60",true);
+   case 16:return channelEnabled(14)&&p.getBoolean("cell60",true)&&CellRF.available(ctx);
+   case 17:return p.getBoolean("neo",false);
+   case 18:return p.getBoolean("subsea",false);
+   case 19:return p.getBoolean("publicIp",false);
+   default:return id<6||p.getBoolean("wire"+id,true);
   }
-  return 0;
  }
+ int nextPage(){return Channels.step(page,1,this::channelEnabled);}
  Wire.Item focus(){
   List<Wire.Item> data=pages[page];
   if(page==7){
@@ -122,7 +120,11 @@ class Panel implements SensorEventListener {
   neo.reset();subsea.mode=-1;
   page=n%titles.length;start=SystemClock.elapsedRealtime();elapsed=0;paused=0;
  }
- void tap(){ping=SystemClock.elapsedRealtime();change(nextPage());}
+ void tap(){tap(1);}
+ void tap(int direction){
+  ping=SystemClock.elapsedRealtime();
+  change(Channels.step(page,direction,this::channelEnabled));
+ }
  void alert(String msg,int n){
   if(!p.getBoolean("events",true)||noticeUntil>SystemClock.elapsedRealtime()&&priority>=2)return;
   event=msg;eventUntil=SystemClock.elapsedRealtime()+5500;

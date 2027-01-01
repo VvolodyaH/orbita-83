@@ -94,7 +94,7 @@ final class Lang {
    case "Per l’orologio a schermo spento attiva Always On Display nelle impostazioni Samsung e scegli Sempre, se disponibile.":return "To show the clock while the screen is off, enable Always On Display in Samsung settings and select Always if available.";
    case "Imposta sfondo animato":return "Set live wallpaper";
    case "Apri Sfondi animati dalle impostazioni Android":return "Open Live wallpapers in Android settings";
-   case "Tocca per ingrandire, poi tocca per cambiare canale":return "Tap to enlarge, then tap to change channels";
+   case "Tocca per ingrandire, poi tocca a sinistra per tornare indietro o a destra per avanzare":return "Tap to enlarge, then tap left to go back or right to advance";
    case "Fosforo verde":return "Green phosphor";
    case "Ambra":return "Amber";
    case "Ghiaccio":return "Ice";
@@ -172,7 +172,7 @@ final class Lang {
    case " · richiesta su ":return " · requested on ";
    case "Avvio negato su ":return "Launch denied on ";
    case "Posto libero. Tocca per scegliere un’app":return "Empty slot. Tap to choose an app";
-   case "Tieni premuto per fermare la rotazione. Scorri verso l’alto e tocca CFG per le impostazioni.":return "Hold to pause rotation. Swipe up and tap CFG for settings.";
+   case "Tocca a sinistra per tornare indietro o a destra per avanzare. Tieni premuto per fermare la rotazione. Scorri verso l’alto e tocca CFG per le impostazioni.":return "Tap left to go back or right to advance. Hold to pause rotation. Swipe up and tap CFG for settings.";
    case "SSID / PERMESSO POSIZIONE":return "SSID / LOCATION ACCESS";
    case "WIFI / N.D.":return "WIFI / N/A";
    case "N.D.":return "N/A";

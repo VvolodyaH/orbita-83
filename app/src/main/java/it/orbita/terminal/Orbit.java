@@ -27,7 +27,7 @@ public class Orbit extends WallpaperService {
   public void onTouchEvent(MotionEvent e){
    panel.contact(e.getActionMasked());
    if(e.getAction()==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();}
-   if(e.getAction()==MotionEvent.ACTION_UP&&e.getEventTime()-e.getDownTime()<Math.min(450,ViewConfiguration.getLongPressTimeout())&&Math.hypot(e.getX()-downX,e.getY()-downY)<ViewConfiguration.get(Orbit.this).getScaledTouchSlop())panel.tap();
+   if(e.getAction()==MotionEvent.ACTION_UP&&e.getEventTime()-e.getDownTime()<Math.min(450,ViewConfiguration.getLongPressTimeout())&&Math.hypot(e.getX()-downX,e.getY()-downY)<ViewConfiguration.get(Orbit.this).getScaledTouchSlop())panel.tap(Channels.direction(downX,getResources().getDisplayMetrics().widthPixels));
   }
   public void onVisibilityChanged(boolean v){visible=v;panel.listen(v);if(v&&Fix.background(Orbit.this)){Fix.schedule(Orbit.this);Fix.check(Orbit.this,null);}run();}
   public void onSurfaceChanged(SurfaceHolder s,int f,int w,int ht){super.onSurfaceChanged(s,f,w,ht);ready=true;run();}
