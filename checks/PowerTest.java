@@ -11,7 +11,7 @@ class PowerTest {
    assert sensors(false,false,false,row)==(LIGHT|((row==13||row==14)?LOG:0));
    assert (sensors(false,true,true,row)&COMPASS)!=0;
   }
-  for(int p=0;p<20;p++){
+  for(int p=0;p<21;p++){
    assert frame(p,true,true,true)==125;
    assert frame(p,false,true,false)==42;
    assert frame(p,false,false,true)<=63;

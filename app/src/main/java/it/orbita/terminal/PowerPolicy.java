@@ -10,7 +10,7 @@ final class PowerPolicy {
  }
  static int frame(int page,boolean eco,boolean transition,boolean scrolling){
   if(eco)return 125;
-  if(transition||page<=2||page==8||page==15||page==17||page==18||page==19)return 42;
+  if(transition||page<=2||page==8||page==15||page==17||page==18||page==19||page==20)return 42;
   if(scrolling)return 63;
   if(page==3||page==4||page==5||page==7||page==16)return 83;
   return 125;

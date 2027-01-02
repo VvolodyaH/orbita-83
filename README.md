@@ -1,8 +1,8 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.18**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.19**
 
-Watch the Earth turn on your home screen. Tap the background to switch between up to 20 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
+Watch the Earth turn on your home screen. Tap the background to switch between up to 21 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
 [**Latest signed APK**](https://vvolodyah.github.io/orbita-83/) · [Setup & screenshots](https://vvolodyah.github.io/orbita-83/) · [Field guide](https://vvolodyah.github.io/orbita-83/#guide) · [SHA-256](https://vvolodyah.github.io/orbita-83/SHA256SUMS.txt)
 
@@ -12,9 +12,9 @@ Watch the Earth turn on your home screen. Tap the background to switch between u
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.18**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.18.apk) · [6.18 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.18)
+[**Download 6.19**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.19.apk) · [6.19 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.19)
 
-New in 6.18 • Tap the left half of the background for the previous channel or the right half for the next. Both directions wrap around.
+New in 6.19 • WAR ROOM maps the last 24 hours of conflict reports. Enable it in CFG and download Qwen3 in AI CORE on ARM64 devices.
 
 ## Getting started
 
@@ -22,7 +22,7 @@ New in 6.18 • Tap the left half of the background for the previous channel or 
 2. In launcher mode, swipe up for apps. Tap CFG in the drawer for settings. Hold the background to pause automatic channel changes and release to resume.
 3. For local weather and nearby aircraft, enable location. These queries may share your location with data providers.
 
-Outside PUBLIC IP, NEO and SUBSEA, the interface uses Italian when it is your primary system language and English otherwise.
+Outside WAR ROOM, PUBLIC IP, NEO and SUBSEA, the interface uses Italian when it is your primary system language and English otherwise.
 
 From 6.7 onward, Orbita checks the published version on GitHub Pages once a day while Home, Flex or settings are active. A newer build shows UPDATE in the header. Open CFG and tap the version button to visit the download page or check again. Installation always requires your action.
 
@@ -31,6 +31,10 @@ From 6.7 onward, Orbita checks the published version on GitHub Pages once a day 
 Open the repository root in Android Studio with Android SDK 35. Run `./gradlew assembleDebug` on macOS or Linux, or `.\gradlew.bat assembleDebug` on Windows.
 
 [Technical notes / Note tecniche](NOTES.md) · [SGP4 license](SGP4-LICENSE.txt) · [Data sources and credits](https://vvolodyah.github.io/orbita-83/)
+
+## WAR ROOM / Global Conflicts
+
+Open CFG, enable WAR ROOM and select **AI CORE** to download Qwen3 1.7B (1.11 GB, ARM64 only). The optional channel reads eight English feeds, analyzes headlines and excerpts locally and shows reported attackers, targets and approximate locations. An orange arc indicates a reported connection. It does not show a measured trajectory. Yellow marks a location with no mapped attacker. The model can make mistakes. [Controls, data sources and limitations](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.19)
 
 ## Public IP / GEO
 

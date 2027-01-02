@@ -13,7 +13,7 @@ class Panel implements SensorEventListener {
  final SharedPreferences p;
  final PowerManager power;
  final SensorManager sm;
- final java.util.List<Wire.Item>[] pages=new java.util.List[20];
+ final java.util.List<Wire.Item>[] pages=new java.util.List[21];
  {for(int i=0;i<pages.length;i++)pages[i]=Collections.emptyList();}
  long wireTime,noticeUntil;
  int priority;
@@ -22,6 +22,7 @@ class Panel implements SensorEventListener {
  float scrollA,scrollB;
  long scrollTime;
  boolean band=true;
+ final WarPanel war=new WarPanel();
  final SubseaPanel subsea=new SubseaPanel();
  final NeoPanel neo=new NeoPanel();
  boolean channelEnabled(int id){
@@ -31,6 +32,7 @@ class Panel implements SensorEventListener {
    case 16:return channelEnabled(14)&&p.getBoolean("cell60",true)&&CellRF.available(ctx);
    case 17:return p.getBoolean("neo",false);
    case 18:return p.getBoolean("subsea",false);
+   case 20:return p.getBoolean("war",false);
    case 19:return p.getBoolean("publicIp",false);
    default:return id<6||p.getBoolean("wire"+id,true);
   }
@@ -113,11 +115,11 @@ class Panel implements SensorEventListener {
   }
  }
  float elapsed;
- final String[] titles={Lang.text("NAV / TERRA"),"SEISMIC / USGS","ISS / 25544","HELIO / NOAA","RAINVIEWER / WX","SYSTEM / BUS","WORLD NEWS","MARKET / TAPE","WORLD / GDACS","COSMIC / GCN","NET / STATUS","TREND / DATA","LOCAL / NEWS","COUNTDOWN","WLAN / LINK","HF / PROPAGATION","CELL / RF","NEO / PLANETARY DEFENSE","SUBSEA / GLOBAL NETWORK","PUBLIC IP / GEO"};
- int[] offset=new int[20];
+ final String[] titles={Lang.text("NAV / TERRA"),"SEISMIC / USGS","ISS / 25544","HELIO / NOAA","RAINVIEWER / WX","SYSTEM / BUS","WORLD NEWS","MARKET / TAPE","WORLD / GDACS","COSMIC / GCN","NET / STATUS","TREND / DATA","LOCAL / NEWS","COUNTDOWN","WLAN / LINK","HF / PROPAGATION","CELL / RF","NEO / PLANETARY DEFENSE","SUBSEA / GLOBAL NETWORK","PUBLIC IP / GEO","WAR ROOM / GLOBAL CONFLICTS"};
+ int[] offset=new int[21];
  void change(int n){
   if(elapsed>=35.9f&&page>=6&&pages[page].size()>1)offset[page]=(offset[page]+(page==7?6:4))%pages[page].size();
-  neo.reset();subsea.mode=-1;
+  neo.reset();subsea.mode=-1;war.reset();
   page=n%titles.length;start=SystemClock.elapsedRealtime();elapsed=0;paused=0;
  }
  void tap(){tap(1);}
@@ -451,6 +453,7 @@ class Panel implements SensorEventListener {
  Intent battery;long nextBattery;
  String positionKey="";long displayedFix;
  void data(){
+  if(p.getBoolean("war",false))War.tick(ctx);
   if((ctx instanceof Home||ctx instanceof Main)&&Fix.clients.contains(ctx))Updates.check(ctx,false);
   if((ctx instanceof Home||ctx instanceof Main)&&Fix.clients.contains(ctx))Lan.instance.tick(ctx,SystemClock.elapsedRealtime(),page==14);
   if(p.getBoolean("neo",false)&&power.isInteractive())neo.tick(this);
@@ -523,6 +526,7 @@ class Panel implements SensorEventListener {
   }
   if(start<0){start=ms;page=p.getInt("channel",0);}
   if(channel!=p.getInt("channel",0)){channel=p.getInt("channel",0);change(channel);}
+  if(page==20&&!channelEnabled(20))change(0);
   if(page==19&&!p.getBoolean("publicIp",false))change(0);
   if(page==18&&!p.getBoolean("subsea",false))change(0);
   if(page==17&&!p.getBoolean("neo",false))change(0);
@@ -985,7 +989,8 @@ class Panel implements SensorEventListener {
  Propagation.Route lastRoute;
  String txText,rxText,freqText;
  void scope(float w,float h){
-  if(page==19)ip.draw(this,w,h);
+  if(page==20)war.draw(this,w,h);
+  else if(page==19)ip.draw(this,w,h);
   else if(page==18)subsea.draw(this,w,h);
   else if(page==17)neo.draw(this,w,h);
   else if(page==15)propagation(w,h);
@@ -1231,7 +1236,7 @@ class Panel implements SensorEventListener {
    String line;
    switch(op){
     case 0:line=page>=6?"> load "+titles[page]:new String[]{"> nav --locate","> usgs -m4.5 -24h","> track 25544","> noaa --kp","> radar --local","> mem --stat"}[page];break;
-    case 1:line=page==19?"  PUBLIC IP / "+ip.status:page==18?"  SUBSEA / "+subsea.title:page==17?"  NEO / "+neo.log:page==15?"  WSPR / "+Propagation.status:page==16?"  CELL / "+(radioVisible?CellRF.live.status:"PRIVATE"):page==14?"  WLAN / LINK":page>=6?"  RX "+pages[page].size()+" RECORDS":"  "+new String[]{fix?coords:"NO FIX",eqN>0?"MAX M"+fmt(eq[0][2])+" / "+depth+"KM":"NO DATA",satOK?alt+" KM "+velocity+" KM/H":"NO TLE",kp>=0?"Kp "+fmt(kp):"NO DATA",precip!=null?"RAINVIEWER "+rainTime:"NO RADAR","RAM "+memory+"% DISK "+storage+"%"}[page];break;
+    case 1:line=page==20?"  WAR / "+War.state:page==19?"  PUBLIC IP / "+ip.status:page==18?"  SUBSEA / "+subsea.title:page==17?"  NEO / "+neo.log:page==15?"  WSPR / "+Propagation.status:page==16?"  CELL / "+(radioVisible?CellRF.live.status:"PRIVATE"):page==14?"  WLAN / LINK":page>=6?"  RX "+pages[page].size()+" RECORDS":"  "+new String[]{fix?coords:"NO FIX",eqN>0?"MAX M"+fmt(eq[0][2])+" / "+depth+"KM":"NO DATA",satOK?alt+" KM "+velocity+" KM/H":"NO TLE",kp>=0?"Kp "+fmt(kp):"NO DATA",precip!=null?"RAINVIEWER "+rainTime:"NO RADAR","RAM "+memory+"% DISK "+storage+"%"}[page];break;
     case 2:line=page==2?"> predict --pass":page==3?"> solar -wind":"> nav -read last";break;
     case 3:line=page==2&&satOK?"  "+pass:page==3&&speed>0?"  "+Math.round(speed)+" KM/S":fix?"  "+coords:"  NO FIX / STANDBY";break;
     case 4:line="> wx --decode";break;

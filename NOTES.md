@@ -1,6 +1,6 @@
-# Orbita 83 · 6.18
+# Orbita 83 · 6.19
 
-[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.18)
+[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.19)
 
 Tocca la metà sinistra dello sfondo per la scheda precedente o la destra per la successiva. Dalla prima puoi tornare direttamente all’ultima.
 
@@ -17,6 +17,10 @@ Dalla 6.7 il controllo su GitHub Pages avviene una volta al giorno con Home, Fle
 On phones, the main Home screen and the app drawer stay in portrait orientation. Tablet, cover display and standalone wallpaper layouts keep their original orientation behavior.
 
 Su smartphone Home e menu Apps restano in verticale. La rotazione di tablet, schermo esterno e sfondo animato autonomo rimane invariata.
+
+## WAR ROOM
+
+Attiva il canale in CFG e scarica Qwen3 in AI CORE. L’analisi locale richiede ARM64. I rapporti restano disponibili per 24 ore. Gli archi rappresentano le parti riportate dai giornali. La posizione è indicativa e la classificazione può essere errata. [Dettagli e limiti](releases/6.19)
 
 ## Lingua automatica / Automatic language
 

@@ -1,5 +1,9 @@
 # Changes
 
+## 6.19 (46) · WAR ROOM
+
+Optional channel with on-device Qwen3, a 24-hour report list and schematic globe links. AI CORE manages the model, update schedule, battery limits and optional news notifications.
+
 ## 6.18 (45) · Two-way channel navigation
 
 Tap the left half of the background to go back or the right half to advance. Navigation wraps through enabled channels on Home, Flex, live wallpaper and the full-screen preview. Holding to pause and swiping up for apps work as before.

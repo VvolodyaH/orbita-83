@@ -73,7 +73,8 @@ public class Main extends Activity {
  void toggle(String s,String key,boolean def){
   Switch v=new Switch(this);v.setText(s);v.setTextSize(16);v.setTextColor(Color.WHITE);v.setChecked(panel.p.getBoolean(key,def));v.setOnCheckedChangeListener((b,on)->{panel.p.edit().putBoolean(key,on).apply();
    if(!on&&key.equals("publicIp"))PublicIp.clear();
-   if(!on&&((key.equals("publicIp")&&panel.p.getInt("channel",0)==19)||(key.equals("neo")&&panel.p.getInt("channel",0)==17)||(key.equals("subsea")&&panel.p.getInt("channel",0)==18))){
+   if(key.equals("war"))War.schedule(this);
+   if(!on&&((key.equals("war")&&panel.p.getInt("channel",0)==20)||(key.equals("publicIp")&&panel.p.getInt("channel",0)==19)||(key.equals("neo")&&panel.p.getInt("channel",0)==17)||(key.equals("subsea")&&panel.p.getInt("channel",0)==18))){
     panel.p.edit().putInt("channel",0).apply();
     channelButton.setText(Lang.text("Avvio / ")+panel.titles[0]);
    }
@@ -122,11 +123,13 @@ public class Main extends Activity {
  }
  void choose(){
   java.util.List<String> list=new java.util.ArrayList<>(java.util.Arrays.asList(panel.titles));
+  if(!panel.p.getBoolean("war",false))list.remove(20);
   if(!panel.p.getBoolean("publicIp",false))list.remove(19);
   if(!panel.p.getBoolean("subsea",false))list.remove(18);
   if(!panel.p.getBoolean("neo",false))list.remove(17);
   new AlertDialog.Builder(this).setTitle(Lang.text("Canale iniziale")).setItems(list.toArray(new String[0]),(d,i)->{
    int index=java.util.Arrays.asList(panel.titles).indexOf(list.get(i));
+   if(index==20&&!panel.p.getBoolean("war",false))return;
    if(index==19&&!panel.p.getBoolean("publicIp",false))return;
    if(index==18&&!panel.p.getBoolean("subsea",false))return;
    if(index==17&&!panel.p.getBoolean("neo",false))return;
@@ -367,7 +370,7 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.18",26);
+  text("ORBITA  /  83   REV.6.19",26);
   buildTabs();
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}
@@ -411,6 +414,9 @@ public class Main extends Activity {
   text(Lang.text("Tocca a sinistra per tornare indietro o a destra per avanzare. Tieni premuto per fermare la rotazione. Scorri verso l’alto e tocca CFG per le impostazioni."),14);
   toggle("PUBLIC IP / GEO","publicIp",false);
   text(Lang.italian?"Attivando il canale, ipwho.is vede il tuo IP pubblico e ne stima la posizione. Nessun GPS. L’indirizzo compare sullo schermo.":"When enabled, ipwho.is sees your public IP and estimates its location. No GPS. Your address appears on screen.",14);
+  toggle("WAR ROOM / GLOBAL CONFLICTS","war",false);
+  button("AI CORE / QWEN3 · WAR ROOM",v->WarSettings.open(this));
+  text(Lang.italian?"Rapporti non verificati • Qwen3 locale, download opzionale di 1,11 GB. Le linee indicano le parti coinvolte, non le rotte.":"Unverified reports • Optional 1.11 GB local Qwen3 model. Lines indicate parties, not flight paths.",14);
   toggle("SUBSEA / GLOBAL NETWORK","subsea",false);
   text(Lang.italian?"Mappa schematica di fine 2022. Distanze calcolate sul dispositivo. Gli impulsi sono decorativi.":"Late 2022 schematic map. Distances calculated on device. Pulses are decorative.",14);
   text("TeleGeography / Open Undersea Cable Map · CC BY-NC-SA 3.0 · Natural Earth · IODA · SubTel Forum",13);
