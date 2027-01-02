@@ -1,6 +1,6 @@
-# Orbita 83 · 6.19
+# Orbita 83 · 6.20
 
-[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.19)
+[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.20)
 
 Tocca la metà sinistra dello sfondo per la scheda precedente o la destra per la successiva. Dalla prima puoi tornare direttamente all’ultima.
 
@@ -219,6 +219,10 @@ Con Meteo online attivo le coordinate arrotondate a due decimali vengono inviate
 Coste e punti terrestri ricavati da [Natural Earth 1:110m Land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/), pubblico dominio. La cartella cartografia contiene lo script Python che genera earth.bin con Pillow dal file GeoJSON allegato. Eseguilo dalla cartella del progetto con il GeoJSON nella stessa directory dello script.
 
 I comandi visualizzati sono simulati. I dump e i disturbi CRT sono effetti grafici. NET / IO mostra il traffico totale del dispositivo. Le barre sopra la linea segnano la ricezione e quelle sotto la trasmissione, su scala logaritmica. Il cursore di scansione è decorativo. Il valore LIGHT viene dal sensore di luminosità se disponibile. Le animazioni si fermano quando lo sfondo è nascosto.
+
+## MOTHER
+
+In CFG attiva MOTHER e apri Nome e messaggi. Il nome appare sulla console. La generazione automatica richiede alimentazione esterna tra le 05:00 e le 06:00 locali, anche in Deep Sleep. Genera ora funziona anche a batteria. Qwen3 è condiviso con WAR ROOM. I testi sono narrativi, i dati indicano il momento della generazione.
 
 ## Compilazione
 

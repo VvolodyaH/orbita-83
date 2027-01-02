@@ -24,6 +24,8 @@
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <application android:name=".OrbitaApp" android:label="Orbita 83" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
 <service android:name=".WarJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
+<service android:name=".MotherJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
+<receiver android:name=".MotherJob$Clock" android:exported="false"><intent-filter><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/></intent-filter></receiver>
 <service android:name=".WarDownload" android:foregroundServiceType="dataSync" android:exported="false"/>
 <receiver android:name=".FlexWidget" android:label="Orbita 83 Flex" android:exported="false">
 <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.LOCALE_CHANGED"/></intent-filter>

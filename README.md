@@ -1,8 +1,8 @@
 # Orbita 83
 
-**Android launcher & live wallpaper · Android 8+ · Stable v6.19**
+**Android launcher & live wallpaper · Android 8+ · Stable v6.20**
 
-Watch the Earth turn on your home screen. Tap the background to switch between up to 21 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
+Watch the Earth turn on your home screen. Tap the background to switch between up to 22 channels, from local rain radar to the next pass of the International Space Station. Use Orbita as your launcher or keep your current one and set Orbita as a live wallpaper.
 
 [**Latest signed APK**](https://vvolodyah.github.io/orbita-83/) · [Setup & screenshots](https://vvolodyah.github.io/orbita-83/) · [Field guide](https://vvolodyah.github.io/orbita-83/#guide) · [SHA-256](https://vvolodyah.github.io/orbita-83/SHA256SUMS.txt)
 
@@ -12,9 +12,9 @@ Watch the Earth turn on your home screen. Tap the background to switch between u
   <a href="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png"><img width="29%" src="https://vvolodyah.github.io/orbita-83/screenshots/cfg.png" alt="Channel settings"></a>
 </p>
 
-[**Download 6.19**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.19.apk) · [6.19 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.19)
+[**Download 6.20**](https://raw.githubusercontent.com/VvolodyaH/vvolodyah.github.io/main/orbita-83/Orbita83_6.20.apk) · [6.20 source and verification](https://github.com/VvolodyaH/orbita-83/tree/main/releases/6.20)
 
-New in 6.19 • WAR ROOM maps the last 24 hours of conflict reports. Enable it in CFG and download Qwen3 in AI CORE on ARM64 devices.
+New in 6.20 • MOTHER writes a personal log on your phone while it charges. Enable MOTHER in CFG and set your operator name.
 
 ## Getting started
 
@@ -31,6 +31,10 @@ From 6.7 onward, Orbita checks the published version on GitHub Pages once a day 
 Open the repository root in Android Studio with Android SDK 35. Run `./gradlew assembleDebug` on macOS or Linux, or `.\gradlew.bat assembleDebug` on Windows.
 
 [Technical notes / Note tecniche](NOTES.md) · [SGP4 license](SGP4-LICENSE.txt) · [Data sources and credits](https://vvolodyah.github.io/orbita-83/)
+
+## MOTHER / Onboard AI
+
+Enable MOTHER in CFG, open Name and messages and enter an optional display name. AI CORE downloads Qwen3 1.7B once (1.11 GB, ARM64). The same model works without enabling WAR ROOM. The optional overnight job runs between 05:00 and 06:00 local time on external power, even in Deep Sleep. Android can delay or skip it. Unplugging stops automatic generation. Generate now also works on battery. The console cycles through up to four local messages about returning aboard, power, uptime and storage. The name is displayed on screen and stays out of the model prompt. Numbers and timestamps are device readings from generation time. The accompanying AI prose is fictional and can contain errors. Only the latest set is retained.
 
 ## WAR ROOM / Global Conflicts
 

@@ -1,5 +1,9 @@
 # Changes
 
+## 6.20 (47) · MOTHER
+
+New in 6.20 • MOTHER writes a personal log on your phone while it charges. Enable MOTHER in CFG and set your operator name. Manual generation is available on battery. The new channel shares Qwen3 with WAR ROOM.
+
 ## 6.19 (46) · WAR ROOM
 
 Optional channel with on-device Qwen3, a 24-hour report list and schematic globe links. AI CORE manages the model, update schedule, battery limits and optional news notifications.

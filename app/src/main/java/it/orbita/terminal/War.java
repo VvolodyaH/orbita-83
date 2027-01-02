@@ -42,7 +42,7 @@ final class War {
  static HttpURLConnection connect(String u,long offset)throws Exception{
  for(int i=0;i<8;i++){
  URL url=new URL(u);if(!"https".equals(url.getProtocol()))throw new IOException("HTTPS richiesto");
- HttpURLConnection h=(HttpURLConnection)url.openConnection();h.setInstanceFollowRedirects(false);h.setConnectTimeout(15000);h.setReadTimeout(30000);h.setRequestProperty("User-Agent","Orbita83/6.19 Android");if(offset!=0)h.setRequestProperty("Range","bytes="+offset+"-");
+ HttpURLConnection h=(HttpURLConnection)url.openConnection();h.setInstanceFollowRedirects(false);h.setConnectTimeout(15000);h.setReadTimeout(30000);h.setRequestProperty("User-Agent","Orbita83/6.20 Android");if(offset!=0)h.setRequestProperty("Range","bytes="+offset+"-");
  int code=h.getResponseCode();if(code==200||code==206)return h;
  String next=h.getHeaderField("Location");h.disconnect();if(code<300||code>=400||next==null)throw new IOException("HTTP "+code);
  u=new URL(url,next).toString();

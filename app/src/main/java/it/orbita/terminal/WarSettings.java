@@ -45,10 +45,10 @@ final class WarSettings {
    if(War.downloading){War.stop=true;return;}
    if(War.ready(m)){
     new AlertDialog.Builder(m).setMessage(tr("Eliminare il modello e i rapporti salvati?","Delete the model and saved reports?")).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(a,b)->{
-     if(War.busy||War.downloading)return;
+     if(War.busy||Mother.running||War.downloading)return;
      if(!War.file(m,0).delete()){War.transfer="DELETE FAILED";return;}
      m.getSharedPreferences("war-cache",0).edit().clear().apply();
-     War.reports=java.util.Collections.emptyList();War.transfer="";War.schedule(m);
+     War.reports=java.util.Collections.emptyList();War.transfer="";War.schedule(m);Mother.schedule(m);
     }).show();
    }else if(!new War(m).wifiAllowed())Toast.makeText(m,"Wi-Fi",Toast.LENGTH_SHORT).show();
    else m.startForegroundService(new Intent(m,WarDownload.class));
@@ -62,10 +62,10 @@ final class WarSettings {
   toggle(tr("Notifiche • più testate","Alerts • multiple outlets"),"warAlerts");
   line(tr("Notizie non verificate, anche se riportate da più testate. Rispetta Dati online e Deep Sleep per gli aggiornamenti. I rapporti scadono dopo 24 ore.","Reports are unverified even when multiple outlets cover them. Refreshes respect Online Data and Deep Sleep. Reports expire after 24 hours."));
   line("BBC • Al Jazeera • The Guardian\nQwen3 / Apache 2.0 • llama.cpp / MIT\nNatural Earth • GeoNames.org (CC BY 4.0)");
-  AlertDialog dialog=new AlertDialog.Builder(m).setTitle("AI CORE / WAR ROOM").setView(sc).setPositiveButton("OK",null).show();
+  AlertDialog dialog=new AlertDialog.Builder(m).setTitle("AI CORE / QWEN3").setView(sc).setPositiveButton("OK",null).show();
   status.post(new Runnable(){public void run(){
    if(!dialog.isShowing())return;
-   boolean ready=War.ready(m),supported=War.supported(),working=War.busy;
+   boolean ready=War.ready(m),supported=War.supported(),working=War.busy||Mother.running;
    status.setText(!supported?"ARM64 REQUIRED":!War.transfer.isEmpty()?War.transfer:!ready?"Q4_K_M / 1.11 GB":!p.getBoolean("war",false)?"WAR ROOM OFF":"QWEN3 / "+War.state);
    install.setEnabled(supported&&!working);
    install.setText(War.downloading?tr("Pausa","Pause"):ready?tr("Elimina modello","Delete model"):tr("Scarica / riprendi","Download / resume"));

@@ -19,7 +19,7 @@ public final class WarDownload extends Service {
     w.download(0);War.transfer="";
    }catch(InterruptedException e){War.transfer="PAUSED";}
    catch(Exception e){War.transfer="RETRY / "+e.getClass().getSimpleName();}
-   finally{War.downloading=false;War.schedule(this);stopSelf();}
+   finally{War.downloading=false;War.schedule(this);Mother.schedule(this);stopSelf();}
   });
   return START_NOT_STICKY;
  }

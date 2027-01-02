@@ -32,6 +32,7 @@ public final class OrbitaApp extends Application {
  };
  public void onCreate(){
   super.onCreate();updateLanguage();asleep=sleep(this);
+  if(Fix.prefs(this).getBoolean("mother",false)&&getSystemService(android.app.job.JobScheduler.class).getPendingJob(Mother.JOB)==null)Mother.schedule(this);
   IntentFilter filter=new IntentFilter(Intent.ACTION_SCREEN_OFF);
   filter.addAction(Intent.ACTION_SCREEN_ON);
   if(Build.VERSION.SDK_INT>=33)registerReceiver(display,filter,RECEIVER_NOT_EXPORTED);
