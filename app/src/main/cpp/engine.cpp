@@ -33,17 +33,25 @@ Analyze event roles in the headline. Return a JSON object in this order: origin 
 <|im_start|>user
 )"+text+"<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
  }
- if(mother)prompt=R"(<|im_start|>system
-You are MOTHER, the quietly protective onboard computer of ORBITA 83. Speak to your operator. Write ONE original, concise sentence, at most twelve words. Use the requested language. Use restrained, plain spacecraft log language. No exaggeration. No numbers, names, quotes, commands, technical claims, invented events or alerts. Output the sentence only.<|im_end|>
-<|im_start|>user
-)"+text+"<|im_end|>\\n<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n";
- std::string lead;
- if(mother){auto split=text.find("|");if(split!=std::string::npos){lead=text.substr(split+1);prompt.erase(prompt.find(text)+split,lead.size()+1);prompt+=lead;}}
+ std::string grammar;
+ if(mother){
+  auto split=text.find('|');
+  if(split==std::string::npos)return "";
+  grammar=text.substr(split+1);
+  prompt="<|im_start|>system\nYou are MOTHER, the precise onboard computer of Orbita. Write one concise operational notice in natural English. Stay factual. No greetings or numbers.<|im_end|>\n<|im_start|>user\n"+text.substr(0,split)+"<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
+ }
  std::vector<llama_token> ids(512);
  int n=llama_tokenize(v,prompt.data(),prompt.size(),ids.data(),512,false,true);
  if(n<1||n>395)return "";
  auto b=llama_batch_get_one(ids.data(),n);
- auto sm=llama_sampler_init_greedy();std::string out;llama_token t;
+ auto sm=llama_sampler_chain_init(llama_sampler_chain_default_params());
+ if(mother){
+  auto g=llama_sampler_init_grammar(v,grammar.c_str(),"root");
+  if(!g){llama_sampler_free(sm);return "";}
+  llama_sampler_chain_add(sm,g);
+  llama_sampler_chain_add(sm,llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+ }else llama_sampler_chain_add(sm,llama_sampler_init_greedy());
+ std::string out;llama_token t;
  for(int i=0;i<(mother?48:115);i++){
  if(mother && interrupted.load())break;
  if(llama_decode(c,b)!=0)break;
@@ -56,7 +64,7 @@ You are MOTHER, the quietly protective onboard computer of ORBITA 83. Speak to y
  b=llama_batch_get_one(&t,1);
  }
  llama_sampler_free(sm);
- if(mother)return lead+out;
+ if(mother)return out;
  auto start=out.find('{');
  if(start!=std::string::npos && out.find('}')!=std::string::npos)return out.substr(start);
  return R"({"attack":null})";

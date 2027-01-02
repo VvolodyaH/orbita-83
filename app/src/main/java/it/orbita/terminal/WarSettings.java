@@ -48,6 +48,7 @@ final class WarSettings {
      if(War.busy||Mother.running||War.downloading)return;
      if(!War.file(m,0).delete()){War.transfer="DELETE FAILED";return;}
      m.getSharedPreferences("war-cache",0).edit().clear().apply();
+     MotherWatch.reset(m);
      War.reports=java.util.Collections.emptyList();War.transfer="";War.schedule(m);Mother.schedule(m);
     }).show();
    }else if(!new War(m).wifiAllowed())Toast.makeText(m,"Wi-Fi",Toast.LENGTH_SHORT).show();

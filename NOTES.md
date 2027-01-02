@@ -1,6 +1,6 @@
-# Orbita 83 · 6.20
+# Orbita 83 · 6.21
 
-[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.20)
+[NEO field guide](https://vvolodyah.github.io/orbita-83/#neo) · [Build notes](releases/6.21)
 
 Tocca la metà sinistra dello sfondo per la scheda precedente o la destra per la successiva. Dalla prima puoi tornare direttamente all’ultima.
 
@@ -222,7 +222,7 @@ I comandi visualizzati sono simulati. I dump e i disturbi CRT sono effetti grafi
 
 ## MOTHER
 
-In CFG attiva MOTHER e apri Nome e messaggi. Il nome appare sulla console. La generazione automatica richiede alimentazione esterna tra le 05:00 e le 06:00 locali, anche in Deep Sleep. Genera ora funziona anche a batteria. Qwen3 è condiviso con WAR ROOM. I testi sono narrativi, i dati indicano il momento della generazione.
+In CFG attiva MOTHER e apri Nome e messaggi. Qwen prepara fino a 36 messaggi in inglese dalle 05:00 alle 06:00 locali solo sotto carica. Genera ora funziona anche a batteria. Durante il giorno ORBITA mostra gli avvisi pertinenti con i valori rilevati. Nessun accesso al calendario da MOTHER. Disattiva MOTHER per eliminare i riepiloghi locali dei 30 giorni.
 
 ## Compilazione
 

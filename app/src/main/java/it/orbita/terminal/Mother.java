@@ -42,11 +42,6 @@ final class Mother {
   cancelled=true;
   try{Qwen.interrupt(true);}catch(LinkageError ignored){}
  }
- static String clean(String s){
-  s=s.trim().replaceAll("[\\r\\n]+"," ").replace("\"","");
-  if(s.length()<6||s.length()>116||!s.matches(".*[.!?]")||s.matches(".*[0-9<>#{}].*"))return "";
-  return s;
- }
  static boolean start(Context context,boolean auto,Runnable done){
   Context c=context.getApplicationContext();
   if(!enabled(c)||running||War.downloading||(auto&&!allowed(c)))return false;
@@ -69,28 +64,23 @@ final class Mother {
   if(aborted(c,auto))return;
   if(!Qwen.load(War.file(c,0).getAbsolutePath(),p.getInt("warThreads",2))){status="MODEL ERROR";return;}
   try{
-   boolean it=Lang.italian;
    long now=System.currentTimeMillis();
-   int battery=c.getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
-   long hours=SystemClock.elapsedRealtime()/3600000;
-   long free=c.getFilesDir().getUsableSpace()/1073741824;
-   int yesterday=p.getInt("motherRuns",0);
-   String[] data={"LOG / "+(yesterday+1),"POWER / "+(battery>=0&&battery<=100?battery+"%":"--")+(plugged(c)?" EXT":" BAT"),"UPTIME / "+hours+" H","DISK / "+free+" GiB FREE"};
-   String[] topics=it?new String[]{yesterday==0?"Saluta chi entra per la prima volta in plancia":"Dai il bentornato a bordo",plugged(c)?"Commenta la ricarica in corso":"Rifletti sull'energia della batteria",hours>=24?"Rifletti sulla lunga veglia del computer":"Saluta il nuovo ciclo del computer","Un pensiero sullo spazio libero in archivio"}:
-    new String[]{yesterday==0?"Welcome a new operator aboard":"Welcome the operator back",plugged(c)?"Reflect on recharging":"Reflect on battery energy",hours>=24?"Reflect on a long watch":"Greet a new system cycle","Reflect on free archive space"};
-   String[] lead=it?new String[]{yesterday==0?"Benvenuto":"Bentornato","Le batterie",hours>=24?"Ho vegliato":"Un nuovo ciclo","In archivio"}:new String[]{yesterday==0?"Welcome":"Welcome back","The batteries",hours>=24?"I kept watch":"A new cycle","The archive"};
-   String[] themes=it?new String[]{"stelle","orbita","silenzio","alba","luna","luce","vuoto","orizzonte"}:new String[]{"stars","orbit","silence","dawn","moon","light","void","horizon"};
-   ArrayList<String> logs=new ArrayList<>();
-   for(int i=0;i<topics.length;i++){
+   List<String> keys=new ArrayList<>();
+   for(String k:MotherBrief.scripts.keySet()){
+    if(MotherBrief.useful(k,p.getBoolean("gps",false),p.getInt("stepMode",0)>0,p.getBoolean("web",true),p.getBoolean("feeds",true),p.getBoolean("war",false)))keys.add(k);
+   }
+   SharedPreferences.Editor edit=p.edit();
+   for(String k:MotherBrief.scripts.keySet())edit.remove("mb."+k);
+   int n=0,count=0;
+   for(String key:keys){
     if(aborted(c,auto))return;
-    status="TX "+(i+1)+" / 04";
-    String prompt=(it?"Italiano. ":"English. ")+topics[i]+(it?". Tema: ":". Theme: ")+themes[(yesterday+i*3)%themes.length]+".|"+lead[i];
-    String msg=clean(new String(Qwen.message(prompt.getBytes(StandardCharsets.UTF_8)),StandardCharsets.UTF_8));
-    if(!msg.isEmpty())logs.add(data[i]+"|"+msg.replace("|"," "));
+    status="TX "+(++n)+" / "+keys.size();
+    String line=new String(Qwen.message(MotherBrief.prompt(key).getBytes(StandardCharsets.UTF_8)),StandardCharsets.UTF_8).trim();
+    if(MotherBrief.valid(key,line)){edit.putString("mb."+key,line);count++;}
    }
    if(aborted(c,auto))return;
-   if(logs.isEmpty()){status="NO OUTPUT";return;}
-   SharedPreferences.Editor edit=p.edit().putString("motherLog",String.join("\n",logs)).putLong("motherTime",now).putInt("motherRuns",yesterday+1);
+   if(count==0){status="NO OUTPUT";return;}
+   edit.remove("motherLog").putLong("motherTime",now).putLong("motherExpiry",MotherBrief.expires(now,TimeZone.getDefault())).putInt("motherCount",count);
    if(auto)edit.putInt("motherDay",day(Calendar.getInstance()));
    edit.apply();status="READY";
   }finally{Qwen.close();}

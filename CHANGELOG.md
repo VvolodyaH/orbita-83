@@ -1,5 +1,9 @@
 # Changes
 
+## 6.21 (48) · MOTHER
+
+English conditional notices with measured values, on-device history and a quiet console between relevant events. [Usage and verification](releases/6.21).
+
 ## 6.20 (47) · MOTHER
 
 New in 6.20 • MOTHER writes a personal log on your phone while it charges. Enable MOTHER in CFG and set your operator name. Manual generation is available on battery. The new channel shares Qwen3 with WAR ROOM.

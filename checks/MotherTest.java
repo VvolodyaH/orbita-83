@@ -15,9 +15,6 @@ class MotherTest {
   assert Mother.delay(c,-1)==23*3600000L;
   c.set(2027,2,27,6,0,0);
   assert Mother.delay(c,-1)==22*3600000L;
-  assert Mother.clean("Benvenuto su ORBITA.").length()>0;
-  assert Mother.clean("Batteria 45%.").isEmpty();
-  assert Mother.clean("Incomplete").isEmpty();
   System.out.println("MotherTest OK");
  }
 }

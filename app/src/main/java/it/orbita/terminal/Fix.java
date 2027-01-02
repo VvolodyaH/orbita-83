@@ -76,6 +76,7 @@ public class Fix extends JobService {
   plan(c);
  }
  static void disable(Context c){
+  MotherWatch.forgetPosition();
   prefs(c).edit().putBoolean("gps",false).remove("lat").remove("lon").remove("fix").remove("attempt").remove("place").remove("time")
    .remove("gpsUsed").remove("gpsSeen").remove("try55").remove("success55").remove("posState").remove("accuracy").remove("provider").remove("town55").remove("townKey55").apply();
   stop(c);schedule(c);Weather.next=0;

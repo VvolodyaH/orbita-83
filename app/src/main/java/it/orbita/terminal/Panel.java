@@ -38,7 +38,7 @@ class Panel implements SensorEventListener {
    default:return id<6||p.getBoolean("wire"+id,true);
   }
  }
- int nextPage(){return Channels.step(page,1,this::channelEnabled);}
+ int nextPage(){return Channels.step(page,1,id->channelEnabled(id)&&(id!=21||MotherWatch.live(System.currentTimeMillis())));}
  Wire.Item focus(){
   List<Wire.Item> data=pages[page];
   if(page==7){
@@ -494,6 +494,7 @@ class Panel implements SensorEventListener {
   wind=has?p.getString("wind",""):"-- KM/H";
   hum=has?p.getInt("hum",0)+"%":"--%";
   input(now.getTime());
+  if(listening)MotherWatch.tick(this,now.getTime());
   stamp=has?new SimpleDateFormat("HH:mm",Locale.US).format(new Date(when)):"--:--";
  }
  void ink(int color,float width){pen.setColor(color);pen.setStyle(width>0?Paint.Style.STROKE:Paint.Style.FILL);pen.setStrokeWidth(width);}
@@ -587,7 +588,12 @@ class Panel implements SensorEventListener {
    c.translate(8,4);
    float side=(cw-8)/2;
    module(0,0,side,74,0);module(side+8,0,side,74,2);
-   module(0,79,cw,ch-87,3);
+   long wall=System.currentTimeMillis();
+   boolean show=page!=21&&p.getBoolean("mother",false)&&MotherWatch.live(wall)&&wall-MotherWatch.shown<22000&&!Lan.instance.locked(ctx);
+   if(show){
+    c.save();c.translate(0,79);frame(cw,ch-87,"MOTHER / ONBOARD AI");
+    MotherConsole.draw(this,cw,ch-87);c.restore();
+   }else module(0,79,cw,ch-87,3);
    c.restore();return;
   }
   boolean wide=width>height*1.14;
@@ -1227,6 +1233,17 @@ class Panel implements SensorEventListener {
   if(!arrival.isEmpty()){
    label(clipText(arrival,(int)((w-14)/5.8f)),7,28,9.5f,orange);
    c.save();c.translate(0,12);h-=12;
+  }
+  long wall=System.currentTimeMillis();
+  if(page!=21&&arrival.isEmpty()&&p.getBoolean("mother",false)&&MotherWatch.live(wall)&&wall-MotherWatch.shown<22000&&!Lan.instance.locked(ctx)){
+   String who=p.getString("motherName","");
+   String body=MotherWatch.message;
+   int chars=Math.min(body.length(),1+(int)((wall-MotherWatch.shown)*.028));
+   if(p.getBoolean("eco",false)||power.isPowerSaveMode())chars=body.length();
+   label(clipText("> MOTHER"+(who.isEmpty()?"":" / "+who),(int)((w-12)/6)),7,28,10,orange);
+   wrap(body.substring(0,chars)+(chars<body.length()?"_":""),7,42,w-14,10,Math.max(1,(int)((h-47)/12.5f)),white);
+   label(clipText(MotherWatch.value,(int)((w-14)/5.8f)),7,h-5,9,green);
+   return;
   }
   int row=(int)(t/1.26f),rows=(int)((h-29)/11);
   float phase=t/1.26f-row;

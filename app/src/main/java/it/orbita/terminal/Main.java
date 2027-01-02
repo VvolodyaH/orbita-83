@@ -74,7 +74,7 @@ public class Main extends Activity {
   Switch v=new Switch(this);v.setText(s);v.setTextSize(16);v.setTextColor(Color.WHITE);v.setChecked(panel.p.getBoolean(key,def));v.setOnCheckedChangeListener((b,on)->{panel.p.edit().putBoolean(key,on).apply();
    if(!on&&key.equals("publicIp"))PublicIp.clear();
    if(key.equals("war"))War.schedule(this);
-   if(key.equals("mother")){if(!on)Mother.stop();Mother.schedule(this);}
+   if(key.equals("mother")){if(!on){Mother.stop();MotherWatch.reset(this);}Mother.schedule(this);}
    if(!on&&((key.equals("mother")&&panel.p.getInt("channel",0)==21)||(key.equals("war")&&panel.p.getInt("channel",0)==20)||(key.equals("publicIp")&&panel.p.getInt("channel",0)==19)||(key.equals("neo")&&panel.p.getInt("channel",0)==17)||(key.equals("subsea")&&panel.p.getInt("channel",0)==18))){
     panel.p.edit().putInt("channel",0).apply();
     channelButton.setText(Lang.text("Avvio / ")+panel.titles[0]);
@@ -373,7 +373,7 @@ public class Main extends Activity {
   ScrollView s=new ScrollView(this);s.setBackgroundColor(0xff030c0a);
   menu=new LinearLayout(this);menu.setOrientation(1);s.addView(menu);
   s.setOnApplyWindowInsetsListener((v,i)->{int pad=Math.max(dp(20),(v.getResources().getDisplayMetrics().widthPixels-dp(520))/2);int[] edges=Surface.edges(i);v.setPadding(pad+edges[0],edges[1]+dp(8),pad+edges[2],edges[3]+dp(20));return i;});
-  text("ORBITA  /  83   REV.6.20",26);
+  text("ORBITA  /  83   REV.6.21",26);
   buildTabs();
   versionButton=button("",v->{
    if(Updates.available(this).isEmpty()){Updates.check(this,true);versionLabel();}
